@@ -41,6 +41,10 @@ class ChatResult:
     finish_reason: str | None = None
 
 
+class EmptyResponse(RuntimeError):
+    """The provider answered without any choices, even after retries."""
+
+
 def _retryable(exc: Exception) -> bool:
     status = getattr(exc, "status_code", None) or getattr(getattr(exc, "response", None), "status_code", None)
     if status is not None:
@@ -114,16 +118,26 @@ class RouterClient:
         for attempt in range(self.max_retries + 1):
             try:
                 resp = self.backend.create(model=spec.route, messages=messages, **params)
+                choices = getattr(resp, "choices", None) if resp is not None else None
+                if not choices or getattr(choices[0], "message", None) is None:
+                    # Some providers answer HTTP 200 with no choices (an error body or an overloaded backend).
+                    # Record any usage they report so the ledger stays honest, then retry like a 5xx.
+                    if resp is not None and getattr(resp, "usage", None) is not None:
+                        self.ledger.charge(model=spec.model, provider=spec.provider, usage=_usage_from(resp),
+                                           price_in=spec.price_in, price_out=spec.price_out,
+                                           purpose=purpose + ":empty", meta=meta)
+                    raise EmptyResponse(f"{spec.route} returned no choices"
+                                        + (f": {getattr(resp, 'error', '')}" if getattr(resp, "error", None) else ""))
                 break
             except BudgetExceeded:
                 raise
             except Exception as exc:  # noqa: BLE001
-                if attempt >= self.max_retries or not _retryable(exc):
+                if attempt >= self.max_retries or not (_retryable(exc) or isinstance(exc, EmptyResponse)):
                     raise
                 time.sleep(delay + random.random())
                 delay = min(delay * 2, 60)
 
-        choice = resp.choices[0]
+        choice = choices[0]
         raw = choice.message.content or ""
         text = strip_thinking(raw)
         usage = _usage_from(resp)

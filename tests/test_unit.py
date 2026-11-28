@@ -173,3 +173,43 @@ def test_operating_points_stricter_threshold_lowers_fpr():
     op = operating_points(df(1000, 1000), df(1000, 1000), None, df(500, 0))
     assert list(op["val target FPR"]) == [0.01, 0.0075, 0.005]
     assert op["threshold"].is_monotonic_increasing and op["T2 TPR"].is_monotonic_decreasing
+
+
+def test_empty_response_retries_then_skips_and_resume_is_free(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from telltale.mirrors.client import EmptyResponse
+    from telltale.mirrors.generate import MirrorGenerator
+
+    monkeypatch.setattr("time.sleep", lambda s: None)
+
+    class Flaky(FakeBackend):
+        def __init__(self, empty_for):
+            super().__init__()
+            self.empty_for = empty_for          # prompts that always come back with choices=None
+
+        def create(self, *, model, messages, **params):
+            if any(k in messages[0]["content"] for k in self.empty_for):
+                self.calls += 1
+                return SimpleNamespace(choices=None, usage=None)
+            return super().create(model=model, messages=messages, **params)
+
+    models = load_models(thinking=None)
+    be = Flaky(["BROKEN"])
+    cl = RouterClient(be, Ledger(tmp_path / "l.jsonl", 5.0), ResponseCache(tmp_path / "c"), max_retries=2)
+    with pytest.raises(EmptyResponse):
+        cl.chat(models["gemma"], "Fix grammar and spelling only.\n\nBROKEN text", max_tokens=50)
+    assert be.calls == 3 and cl.ledger.calls == 0     # retried, nothing charged
+
+    g = MirrorGenerator.__new__(MirrorGenerator)
+    g.client, g.models, g.budget = cl, models, {"max_tokens": {"polish": 200}}
+    items = pd.DataFrame({"id": ["a", "b", "c"], "title": ["Fix", "BROKEN", "Add"], "body": ["one two"] * 3,
+                          "repo": ["r"] * 3, "kind": ["pr"] * 3})
+    df = g.polish(items, ["gemma", "gpt-oss"], tmp_path / "p.jsonl")
+    assert list(df["source_id"]) == ["a", "c"]
+    spent, calls = cl.ledger.spent, cl.ledger.calls
+    be.empty_for = []                                  # provider recovers; re-run
+    df2 = g.polish(items, ["gemma", "gpt-oss"], tmp_path / "p.jsonl")
+    assert list(df2["source_id"]) == ["a", "b", "c"]
+    assert cl.ledger.calls == calls + 1                # only the skipped item is paid for again
+    assert cl.ledger.spent > spent

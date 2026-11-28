@@ -174,17 +174,29 @@ class MirrorGenerator:
 
     def polish(self, items: pd.DataFrame, polishers: Iterable[str], out_path: str | Path) -> pd.DataFrame:
         """T5: "Fix grammar and spelling only. Change nothing else." on 2-3 models."""
-        rows = []
+        rows, skipped = [], []
         polishers = list(polishers)
         for i, r in enumerate(items.to_dict("records")):
             fam = polishers[i % len(polishers)]
             text = compose(r["title"], r["body"])
-            res = self.client.chat(self.models[fam], POLISH_PROMPT.format(text=text),
-                                   max_tokens=self.budget["max_tokens"]["polish"], temperature=0.0,
-                                   purpose="polish", meta={"source_id": r["id"], "family": fam})
+            try:
+                res = self.client.chat(self.models[fam], POLISH_PROMPT.format(text=text),
+                                       max_tokens=self.budget["max_tokens"]["polish"], temperature=0.0,
+                                       purpose="polish", meta={"source_id": r["id"], "family": fam})
+            except BudgetExceeded:
+                raise
+            except Exception as exc:  # noqa: BLE001 — skip this item; re-running retries it (successes are cached)
+                print(f"skipped {r['id']} ({fam}): {type(exc).__name__}: {exc}")
+                skipped.append(fam)
+                continue
             t, b = split_generated(res.text)
             rows.append({"source_id": r["id"], "repo": r["repo"], "kind": r["kind"], "family": fam,
                          "title": t, "body": b, "cost_usd": res.cost_usd})
+            if (i + 1) % 100 == 0:
+                print(f"  {i + 1}/{len(items)} ledger ${self.client.ledger.spent:.4f}")
+        if skipped:
+            print(f"skipped {len(skipped)} items: {pd.Series(skipped).value_counts().to_dict()} "
+                  "(run the same command again to retry just those)")
         df = pd.DataFrame(rows)
         Path(out_path).parent.mkdir(parents=True, exist_ok=True)
         df.to_json(out_path, orient="records", lines=True)
