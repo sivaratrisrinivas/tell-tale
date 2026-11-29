@@ -24,14 +24,14 @@ pre-2022 GitHub text ─► topic (gpt-oss-20b) ─► mirrors from 10 families 
 | `telltale/export/` | ONNX export, int8-vs-fp32 drift check, parity and latency checks |
 | `telltale/inference.py` | scoring API shared by eval, Action and Space (ONNX path needs no torch) |
 | `action/` | `action.yml`, `entrypoint.py`, example workflow and config |
-| `space/` | Gradio app + deploy script |
+| `space/` | optional Gradio demo + deploy script (Gradio Spaces need a Hugging Face PRO account) |
 | `configs/` | `prices.yaml`, `models.yaml` (roster + license review), `budget.yaml`, `data.yaml`, `train.yaml` |
 | `notebooks/kaggle_train.ipynb` | free-GPU training, eval, mining, export, push |
 | `docs/DECISIONS.md` | every place the spec left something open, and what was chosen |
 
 ## Setup
 
-Step-by-step guides: **[PILOT_GUIDE.md](PILOT_GUIDE.md)** (M0-M2) and **[TRAINING_GUIDE.md](TRAINING_GUIDE.md)** (dataset push + Kaggle training), **[ROUND1_GUIDE.md](ROUND1_GUIDE.md)** (hard negatives + safer ONNX export), **[DEPLOY_GUIDE.md](DEPLOY_GUIDE.md)** (demo Space + Action).
+Step-by-step guides: **[PILOT_GUIDE.md](PILOT_GUIDE.md)** (M0-M2) and **[TRAINING_GUIDE.md](TRAINING_GUIDE.md)** (dataset push + Kaggle training), **[ROUND1_GUIDE.md](ROUND1_GUIDE.md)** (hard negatives + safer ONNX export), **[DEPLOY_GUIDE.md](DEPLOY_GUIDE.md)** (Action, optional demo Space).
 
 ```bash
 git clone https://github.com/sivaratrisrinivas/tell-tale.git && cd tell-tale
@@ -59,7 +59,7 @@ everything halts at `cap_usd` (default **$18**, in `configs/budget.yaml`). `tell
 | M7 | `telltale mirrors polish` (T5) and `--train 1500` (polished human text for training), `telltale data realworld`, hand-check `runs/data/t6_candidates.csv`, final `telltale eval` | ~$0.50 |
 | M8 | `telltale export --model … --out runs/onnx` (int8 vs fp32 drift check on validation, refits the threshold on the shipped file, prints latency) | free |
 | M9 | add `action/example-workflow.yml` to a sandbox repo | free |
-| M10 | `telltale push-model <you>/telltale`, `space/build_space.sh <you>/telltale` | free |
+| M10 | `telltale push-model <you>/telltale`; optional demo `space/build_space.sh <you>/telltale-demo` | free; the Space needs HF PRO |
 
 Stop at M2 and read the pilot pairs and the real cost (including reasoning tokens) before running M3.
 

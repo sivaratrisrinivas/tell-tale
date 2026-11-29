@@ -1,16 +1,18 @@
-# Deploy: demo Space + GitHub Action
+# Deploy: GitHub Action (+ optional demo Space)
 
 The round 1 model is trained and sits in your private Hub repo `Srini410/telltale` (fp32 ONNX, threshold
 0.0030). The code already reads the model and its threshold from there, so nothing needs editing. This guide
 puts it in front of people:
 
-1. a **read token**, so the Space and the Action can download your private model,
+1. a **read token**, so the Action can download your private model,
 2. the **model card** on the Hub, with the real numbers,
-3. the **demo Space** (a web page where anyone can paste a PR description),
-4. a **release tag** for the Action, and a **test run** on a sandbox repo.
+3. a **release tag** for the Action, and a **test run** on a sandbox repo,
+4. optionally, the **demo Space** (a web page where anyone can paste a PR description).
 
-**Cost:** free (free CPU Space, free GitHub Actions minutes on public repos).
-**Time:** about 30 minutes, most of it waiting for builds.
+**Cost:** free for the Action (free GitHub Actions minutes on public repos). The demo Space is **not free any
+more**: Hugging Face now only runs Gradio Spaces on free CPU for PRO accounts (about $9/month). Free accounts can
+only host static Spaces, so `build_space.sh` fails with a `402 Payment Required` error. Skip it unless you upgrade.
+**Time:** about 20 minutes.
 
 Run the terminal steps in WSL, inside the repo, with the venv active:
 ```bash
@@ -28,7 +30,7 @@ The Space and the Action only need to *download* the model, so give them a token
 
 1. Open https://huggingface.co/settings/tokens and click **Create new token**.
 2. Pick **Read** at the top, name it `telltale-read`, click **Create token**.
-3. Copy it (it starts with `hf_`). You'll paste it twice: once in Step 3, once in Step 5.
+3. Copy it (it starts with `hf_`). You'll paste it into a GitHub secret in Step 4 (and into the Space, if you deploy one later).
 
 Keep your write token for your own terminal only. Never paste it into a Space or a GitHub secret.
 
@@ -40,9 +42,49 @@ python -c "from huggingface_hub import upload_file; upload_file(path_or_fileobj=
 ```
 **Check:** https://huggingface.co/Srini410/telltale shows a results table with T1 0.60%.
 
-## Step 3. Deploy the demo Space (free)
+## Step 3. Tag a release of the Action (free)
 
-First put the read token from Step 1 in a variable (this only lasts for this terminal window):
+Repos use the Action by version (`sivaratrisrinivas/tell-tale/action@v0.1.0`), and that tag doesn't exist yet:
+```bash
+git tag v0.1.0
+```
+```bash
+git push origin v0.1.0
+```
+**Check:** https://github.com/sivaratrisrinivas/tell-tale/tags lists `v0.1.0`.
+
+## Step 4. Try the Action on a sandbox repo (browser, free)
+
+1. **Make a repo.** Go to https://github.com/new, name it `telltale-sandbox`, choose **Public**, tick
+   **Add a README file**, click **Create repository**.
+2. **Add the read token as a secret.** In the new repo: **Settings → Secrets and variables → Actions →
+   New repository secret**. Name: `HF_TOKEN`. Secret: the read token from Step 1. Click **Add secret**.
+3. **Add the workflow.** Click **Add file → Create new file**. Name it `.github/workflows/telltale.yml`
+   (typing the slashes makes the folders). Paste the contents of
+   [`action/example-workflow.yml`](action/example-workflow.yml). Click **Commit changes**.
+4. **Let it score your own posts.** Telltale normally skips the repo's owner and collaborators, so for this test
+   turn that off. **Add file → Create new file**, name `.github/telltale.yml`, contents:
+   ```yaml
+   skip_maintainers: false
+   ```
+   Commit it.
+5. **Open a test issue.** **Issues → New issue**. Title: `Enhance error handling in parser module`. Body: copy
+   the example body from [`space/app.py`](space/app.py) (the `EXAMPLE_BODY` text; it needs at least 50 words). Click **Create**.
+6. **Watch it run.** Open the **Actions** tab. The first run takes about 2 minutes (it downloads the model once;
+   later runs use the cache and take under a minute).
+
+**Check:** back on the issue there's a purple label `telltale: possibly machine-written` and one collapsed
+comment with the score. Now edit the issue body to a few sentences in your own words (still 50+ words) and
+save: the label should disappear and the comment should change to "no longer flagged".
+
+To use it on a real project, repeat steps 2 and 3 there and skip step 4.
+
+## Optional: deploy the demo Space (needs Hugging Face PRO)
+
+Hugging Face only runs Gradio apps on free CPU hardware for PRO accounts. On a free account the script below
+stops with `402 Payment Required`. If you upgrade at https://huggingface.co/subscribe/pro, then:
+
+Put the read token from Step 1 in a variable (this only lasts for this terminal window):
 ```bash
 export SPACE_HF_TOKEN=hf_your_read_token
 ```
@@ -61,43 +103,6 @@ time (it downloads the 600 MB model). Then click **Score** on the example text.
 descriptions too: it should come out below the 0.0030 threshold.
 
 If the badge says **Runtime error**, click **Logs** and send me the last 20 lines.
-
-## Step 4. Tag a release of the Action (free)
-
-Repos use the Action by version (`sivaratrisrinivas/tell-tale/action@v0.1.0`), and that tag doesn't exist yet:
-```bash
-git tag v0.1.0
-```
-```bash
-git push origin v0.1.0
-```
-**Check:** https://github.com/sivaratrisrinivas/tell-tale/tags lists `v0.1.0`.
-
-## Step 5. Try the Action on a sandbox repo (browser, free)
-
-1. **Make a repo.** Go to https://github.com/new, name it `telltale-sandbox`, choose **Public**, tick
-   **Add a README file**, click **Create repository**.
-2. **Add the read token as a secret.** In the new repo: **Settings → Secrets and variables → Actions →
-   New repository secret**. Name: `HF_TOKEN`. Secret: the read token from Step 1. Click **Add secret**.
-3. **Add the workflow.** Click **Add file → Create new file**. Name it `.github/workflows/telltale.yml`
-   (typing the slashes makes the folders). Paste the contents of
-   [`action/example-workflow.yml`](action/example-workflow.yml). Click **Commit changes**.
-4. **Let it score your own posts.** Telltale normally skips the repo's owner and collaborators, so for this test
-   turn that off. **Add file → Create new file**, name `.github/telltale.yml`, contents:
-   ```yaml
-   skip_maintainers: false
-   ```
-   Commit it.
-5. **Open a test issue.** **Issues → New issue**. Title: `Enhance error handling in parser module`. Body: copy
-   the example body from the Space (it needs at least 50 words). Click **Create**.
-6. **Watch it run.** Open the **Actions** tab. The first run takes about 2 minutes (it downloads the model once;
-   later runs use the cache and take under a minute).
-
-**Check:** back on the issue there's a purple label `telltale: possibly machine-written` and one collapsed
-comment with the score. Now edit the issue body to a few sentences in your own words (still 50+ words) and
-save: the label should disappear and the comment should change to "no longer flagged".
-
-To use it on a real project, repeat steps 2 and 3 there and skip step 4.
 
 ## Optional: make the model public
 
