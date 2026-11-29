@@ -107,6 +107,10 @@ Reviewed each Hub `LICENSE` on 26 Nov 2026 (spec rule: drop a model whose terms 
 
 - If an edit brings a flagged item under the threshold, the label is removed and the same comment is updated to
   say so. The spec only says "update that same comment"; removing our own label seemed the honest reading.
+- `min_words` default raised from 30 to 50 after round 1: human texts under 50 words had a 4.8% false-positive
+  rate (0.3% at 50-200 words). Repos can lower it in `.github/telltale.yml`.
+- Round 1 shipped fp32 (int8 AUROC fell to 0.60 on validation). The threshold always comes from the model repo's
+  `onnx/telltale_config.json` (0.0030 for round 1), so the Action and Space never hard-code it.
 - Config is read from the base repo through the contents API, never from the PR head.
 - The model is downloaded over plain HTTPS from `huggingface.co/<repo>/resolve/<rev>/onnx/…` and cached by
   model repo + revision.

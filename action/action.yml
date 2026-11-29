@@ -6,13 +6,13 @@ inputs:
     description: Token with issues:write and pull-requests:write (the default GITHUB_TOKEN works).
     default: ${{ github.token }}
   model-repo:
-    description: Hugging Face model repo holding onnx/model.int8.onnx
+    description: Hugging Face model repo holding onnx/model.int8.onnx (the shipped weights; fp32 despite the name)
     default: Srini410/telltale
   model-revision:
     description: Model revision (branch, tag or commit) — also the cache key
     default: main
   hf-token:
-    description: Only needed if the model repo is private
+    description: Hugging Face read token. Needed while the model repo is private (pass secrets.HF_TOKEN).
     default: ""
   config-path:
     description: Path of the config file in the base repo

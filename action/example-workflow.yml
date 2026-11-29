@@ -19,3 +19,6 @@ jobs:
       - uses: sivaratrisrinivas/tell-tale/action@v0.1.0
         with:
           model-repo: Srini410/telltale
+          # The model repo is private for now: add a Hugging Face READ token as a repo secret named HF_TOKEN.
+          # Delete this line if the model is made public.
+          hf-token: ${{ secrets.HF_TOKEN }}

@@ -10,7 +10,7 @@ It is trained the Pangram way: real pre-2022 GitHub text (human by construction)
 ```
 pre-2022 GitHub text ─► topic (gpt-oss-20b) ─► mirrors from 10 families ─► 2-head ModernBERT
         └─ 100K pool ─► score ─► top-3K false positives ─► mirror them ─► retrain (2-3 rounds)
-                                         └─► eval T1-T7 ─► ONNX int8 ─► Action + Space
+                                         └─► eval T1-T7 ─► ONNX ─► Action + Space
 ```
 
 ## Layout
@@ -21,7 +21,7 @@ pre-2022 GitHub text ─► topic (gpt-oss-20b) ─► mirrors from 10 families 
 | `telltale/mirrors/` | HF router client, prompts, filters, cost ledger with hard cap, response cache |
 | `telltale/train/` | two-head model, training loop, calibration, hard-negative mining |
 | `telltale/eval/` | T1-T7 harness and markdown report |
-| `telltale/export/` | ONNX export, int8 quantization, parity and latency checks |
+| `telltale/export/` | ONNX export, int8-vs-fp32 drift check, parity and latency checks |
 | `telltale/inference.py` | scoring API shared by eval, Action and Space (ONNX path needs no torch) |
 | `action/` | `action.yml`, `entrypoint.py`, example workflow and config |
 | `space/` | Gradio app + deploy script |
@@ -31,7 +31,7 @@ pre-2022 GitHub text ─► topic (gpt-oss-20b) ─► mirrors from 10 families 
 
 ## Setup
 
-Step-by-step guides: **[PILOT_GUIDE.md](PILOT_GUIDE.md)** (M0-M2) and **[TRAINING_GUIDE.md](TRAINING_GUIDE.md)** (dataset push + Kaggle training), **[ROUND1_GUIDE.md](ROUND1_GUIDE.md)** (hard negatives + safer ONNX export).
+Step-by-step guides: **[PILOT_GUIDE.md](PILOT_GUIDE.md)** (M0-M2) and **[TRAINING_GUIDE.md](TRAINING_GUIDE.md)** (dataset push + Kaggle training), **[ROUND1_GUIDE.md](ROUND1_GUIDE.md)** (hard negatives + safer ONNX export), **[DEPLOY_GUIDE.md](DEPLOY_GUIDE.md)** (demo Space + Action).
 
 ```bash
 git clone https://github.com/sivaratrisrinivas/tell-tale.git && cd tell-tale
@@ -76,21 +76,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: sivaratrisrinivas/tell-tale/action@v0.1.0
-        with: {model-repo: Srini410/telltale}
+        with:
+          model-repo: Srini410/telltale
+          hf-token: ${{ secrets.HF_TOKEN }}   # read token; only while the model repo is private
 ```
 
 It reads only the title and body from the event payload, never checks out PR code, skips bots and
-owners/members/collaborators, and skips texts under 30 words. Optional `.github/telltale.yml`: see
-`action/telltale.example.yml` (threshold, min_words, label, comment, exempt_users). The model (~150 MB int8)
-is cached with `actions/cache`. Measured on a 4-vCPU box with a ModernBERT-base-sized model: load 0.4 s,
-scoring a 1,024-token description 1.5 s.
+owners/members/collaborators, and skips texts under 50 words (short texts are where false positives
+concentrate, see below). Optional `.github/telltale.yml`: see `action/telltale.example.yml` (threshold, min_words,
+label, comment, exempt_users). The threshold defaults to the one shipped in the model repo (0.0030).
+The model is fp32 ONNX (~600 MB; int8 quantization broke accuracy, so it was rejected) and is cached with
+`actions/cache`. Measured on Kaggle CPU: load 1.5 s, scoring a 400-word description 0.7 s.
 
 ## Status
 
-Everything in the spec is implemented and passes an offline end-to-end test (extract → mirrors → train →
-eval T1-T7 → hard-negative round → ONNX int8 → Action with a mocked GitHub API). The paid and GPU steps
-(M2 onward) have not been run yet: they need an `HF_TOKEN` and a Kaggle GPU. There are no real accuracy
-numbers until then. `MODEL_CARD.md` has placeholders for them.
+Round 1 is trained and shipped to the (private) Hub repo `Srini410/telltale`: ModernBERT-base, two heads,
+one hard-negative round, fp32 ONNX, threshold **0.0030** (fit for 0.75% false positives on validation).
+All v1 acceptance targets pass on the shipped ONNX file:
+
+| Set | What | Result | v1 target |
+|---|---|---|---|
+| T1 | held-out human, same repos: false positives | **0.60%** (998) | ≤1% |
+| T2 | held-out mirrors, seen families: caught | **99.69%** (977) | ≥90% |
+| T3 | unseen family (Mistral-Large-4): caught | 100.00% (233) | ≥80% |
+| T4 | unseen repo (vuejs/core): FP / caught | 0.20% / 97.68% (974) | ≤2% / ≥85% |
+| T5 | AI-polished human text: flagged | **2.60%** (500) | ≤5% |
+| T7 | closest-family top-1 accuracy | 62.64% (977) | report only |
+
+Weak spot: human texts under 50 words are flagged 4.8% of the time (83 in test), so the Action skips them by
+default. PR descriptions (1.95% FPR) are harder than issues (0.13%). T6 (hand-checked 2025+ real-world text)
+has not been run yet. Full numbers and caveats: [MODEL_CARD.md](MODEL_CARD.md).
 
 ## Data and licenses
 

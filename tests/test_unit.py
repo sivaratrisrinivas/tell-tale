@@ -213,3 +213,15 @@ def test_empty_response_retries_then_skips_and_resume_is_free(tmp_path, monkeypa
     assert list(df2["source_id"]) == ["a", "b", "c"]
     assert cl.ledger.calls == calls + 1                # only the skipped item is paid for again
     assert cl.ledger.spent > spent
+
+
+def test_action_skip_rules():
+    from action.entrypoint import DEFAULTS, should_skip
+
+    long = "word " * 60
+    owner = {"user": {"login": "me", "type": "User"}, "author_association": "OWNER"}
+    assert should_skip(owner, dict(DEFAULTS), long) == "author is owner"
+    assert should_skip(owner, dict(DEFAULTS, skip_maintainers=False), long) is None
+    outsider = {"user": {"login": "x", "type": "User"}, "author_association": "NONE"}
+    assert should_skip(outsider, dict(DEFAULTS), "word " * 40) == "under 50 words"
+    assert should_skip(outsider, dict(DEFAULTS), long) is None
