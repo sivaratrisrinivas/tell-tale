@@ -44,14 +44,14 @@ python -c "from huggingface_hub import upload_file; upload_file(path_or_fileobj=
 
 ## Step 3. Tag a release of the Action (free)
 
-Repos use the Action by version (`sivaratrisrinivas/tell-tale/action@v0.1.0`), and that tag doesn't exist yet:
+Repos use the Action by version (`sivaratrisrinivas/tell-tale/action@v0.1.1`), and each fix gets a new tag. v0.1.0 had a bug (it failed in other repos at "Set up Python"), so tag v0.1.1. Run this after the fix PR is merged and `git pull` has fetched it:
 ```bash
-git tag v0.1.0
+git tag v0.1.1
 ```
 ```bash
-git push origin v0.1.0
+git push origin v0.1.1
 ```
-**Check:** https://github.com/sivaratrisrinivas/tell-tale/tags lists `v0.1.0`.
+**Check:** https://github.com/sivaratrisrinivas/tell-tale/tags lists `v0.1.1`.
 
 ## Step 4. Try the Action on a sandbox repo (browser, free)
 

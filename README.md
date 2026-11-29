@@ -75,7 +75,7 @@ jobs:
   telltale:
     runs-on: ubuntu-latest
     steps:
-      - uses: sivaratrisrinivas/tell-tale/action@v0.1.0
+      - uses: sivaratrisrinivas/tell-tale/action@v0.1.1
         with:
           model-repo: Srini410/telltale
           hf-token: ${{ secrets.HF_TOKEN }}   # read token; only while the model repo is private
