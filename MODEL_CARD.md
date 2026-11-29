@@ -63,11 +63,48 @@ used for training or threshold fitting.
 | T3 unseen family (Mistral-Large-4) | true positive rate | ≥80% | **100.00%** (n=233) ✅ |
 | T4 unseen repo (vuejs/core) | FPR / TPR | ≤2% / ≥85% | **0.20% / 97.68%** (n=974) ✅ |
 | T5 AI-polished human text | flagged | ≤5% | **2.60%** (n=500) ✅ |
-| T6 real-world, hand-checked (2025+) | precision / recall | report honestly | pending: run `telltale t6` ([T6_GUIDE.md](T6_GUIDE.md)) |
+| T6 real-world, 2025+ GitHub, labels by provenance | precision / recall / human FPR | report honestly | **92% / 77% / 13%** (n=45: 30 machine, 15 human); ≥50 words: 94% / 85% / 8% (n=33). Small n, see below |
 | T7 fingerprint, seen families | top-1 accuracy | report | 62.64% (n=977) |
 
 Latency on CPU (Kaggle, fp32 ONNX): load 1.5 s, 0.7 s to score a 400-word description. ONNX matches the
 PyTorch model to within 1e-6 in probability on 200 validation texts.
+
+### T6: real 2025+ PRs and issues (small, read the caveats)
+
+`telltale t6` ([T6_GUIDE.md](T6_GUIDE.md)) collected 45 PRs and issues created in 2025 or later from repos outside
+training, run 29 Nov 2026. **Machine** items were opened by the Copilot coding agent or Devin apps, or carried a
+Claude Code footer or Codex task link (at most one per repo). **Human** items come from Servo, Gentoo and Asahi
+Linux, which ban AI-generated contributions. Agent footers and run links were cut before scoring.
+
+| Subset | machine / human n | precision | recall (95% CI) | human FPR (95% CI) | AUROC |
+|---|---|---|---|---|---|
+| all | 30 / 15 | 92% | 77% (59-88%) | 13% (4-38%) | 0.893 |
+| ≥ 50 words (Action default) | 20 / 13 | 94% | 85% (64-95%) | 8% (1-33%) | 0.946 |
+| < 50 words | 10 / 2 | 86% | 60% (31-83%) | 50% (9-91%) | 0.600 |
+
+| Source | flagged | median words |
+|---|---|---|
+| Copilot coding agent PRs | 8 / 8 | 118 |
+| Devin PRs | 6 / 7 | 181 |
+| Claude Code PRs | 6 / 8 | 49 |
+| Claude Code issues | 3 / 5 | 43 |
+| Codex PRs | 0 / 2 | 25 |
+| Servo, Gentoo, Asahi (human) | 2 / 15 | 87-150 |
+
+What it shows:
+
+- **Long, agent-style descriptions are caught** (Copilot 8/8, Devin 6/7). This is the case Telltale was built for.
+- **Terse agent text is missed.** Short Claude Code and Codex bodies score like human text. The model learned the
+  verbose, sectioned style of chatbot and agent prose, not "any machine-written text".
+- **Non-English text is out of scope.** All 3 non-English machine items (German, Japanese) were missed; the model
+  is English-only.
+- **Some "machine" items barely contain writing** (a migration stub, a draft placeholder, an automated
+  dependency-refresh note). Their misses say little about the detector.
+- **False positives:** a 630-word Asahi PR heavy with bold markdown (p=0.99; the project bans AI, but we can't
+  rule out AI help) and a 46-word Servo bug report (p=0.02, under the Action's 50-word floor).
+- **Caveats:** 45 items, so intervals are wide. Labels come from provenance, not from reading: a "no AI" policy is
+  not proof, and an agent footer does not prove the agent wrote the description. The human side is three
+  projects only.
 
 ### Breakdowns (T1 + T2 test sets)
 
@@ -102,7 +139,9 @@ descriptions. They rarely contain code blocks (21% vs 59%). Non-ASCII ratio was 
 - Trained on six large projects; other communities' writing styles may score differently.
 - Short texts (<50 words) are the hardest (4.8% human FPR); the Action skips texts under 50 words by default.
 - Human training text is from before 2022, so it never mentions 2025+ versions or APIs. Mirrors share topics
-  with their sources to limit this era leakage, and T6 checks real 2025+ text.
+  with their sources to limit this era leakage. On real 2025+ text (T6) recall drops to 77%, mostly on short
+  or non-English agent text.
+- Terse machine-written descriptions (a few plain sentences) usually pass unflagged.
 - New model families appear monthly. The pipeline is cheap to rerun with new generators.
 - Non-native English writers may be over-flagged; this was not measured directly. Read the false-positive analysis above.
 - Terse, bulleted PR descriptions (common with PR templates) are the main source of false positives.
