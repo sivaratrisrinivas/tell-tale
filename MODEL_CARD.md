@@ -5,13 +5,15 @@ library_name: onnx
 base_model: answerdotai/ModernBERT-base
 pipeline_tag: text-classification
 datasets: [open-index/open-github-issues]
-tags: [ai-text-detection, github, pull-requests, onnx, int8]
+tags: [ai-text-detection, github, pull-requests, onnx]
 ---
 
 # Telltale
 
 Telltale estimates whether a GitHub pull request or issue **description** was fully machine-written.
-It is a ModernBERT-base encoder with two heads, exported to ONNX int8 for CPU use in a GitHub Action.
+It is a ModernBERT-base encoder with two heads, exported to ONNX (fp32, ~600 MB) for CPU use in a GitHub Action.
+The weights file is named `onnx/model.int8.onnx` for compatibility, but holds fp32 weights: int8 quantization
+dropped validation AUROC from 0.99999 to 0.60, so it was rejected.
 
 - `p_machine`: calibrated probability that the title + body were fully machine-written.
 - `closest_family`: which of 10 model families the text most resembles (shown only above the threshold).
@@ -36,7 +38,10 @@ PR), and is not meant to flag human writing that an AI only polished for grammar
 - **Hard negatives:** the model scored a 100K pre-2022 pool; the highest-scoring human items (false positives
   by construction) were mirrored and added to training, retraining from the base model each round.
 - **Objective:** CE(human vs machine) + 0.3 × CE(family, machine rows only). Temperature-scaled on validation;
-  threshold chosen for ≤1% false positives on validation human text.
+  threshold chosen for ≤0.75% false positives on validation human text, refit on the shipped ONNX file:
+  **0.0030** (stored in `onnx/telltale_config.json`).
+- **Round 1 training set:** 23,241 rows (46% machine), including 3,000 mined hard negatives, 2,948 mirrors of
+  them and 1,495 AI-polished human items labeled human. Trained 3 epochs on a Kaggle T4; best step 1089.
 
 ### Generator models (Head B families)
 
@@ -48,39 +53,65 @@ trained on its outputs to carry "Llama" in their name.
 
 ## Evaluation
 
-<!-- Paste runs/reports/final.md here after M7. -->
+Round 1, scored with the shipped ONNX file at threshold 0.0030. AUROC (T1+T2) 0.9999. Test sets were never
+used for training or threshold fitting.
 
 | Set | Measures | v1 target | Result |
 |---|---|---|---|
-| T1 held-out human, same repos | false positive rate | ≤1% (stretch 0.1%) | _TBD_ |
-| T2 held-out mirrors, seen families | true positive rate | ≥90% | _TBD_ |
-| T3 unseen family (Mistral-Large-4) | true positive rate | ≥80% | _TBD_ |
-| T4 unseen repo (vuejs/core) | FPR / TPR | ≤2% / ≥85% | _TBD_ |
-| T5 AI-polished human text | flagged | ≤5% | _TBD_ |
-| T6 real-world, hand-checked (2025+) | precision / recall | report honestly | _TBD_ |
-| T7 fingerprint, seen families | top-1 accuracy | report | _TBD_ |
+| T1 held-out human, same repos | false positive rate | ≤1% (stretch 0.1%) | **0.60%** (n=998) ✅ |
+| T2 held-out mirrors, seen families | true positive rate | ≥90% | **99.69%** (n=977) ✅ |
+| T3 unseen family (Mistral-Large-4) | true positive rate | ≥80% | **100.00%** (n=233) ✅ |
+| T4 unseen repo (vuejs/core) | FPR / TPR | ≤2% / ≥85% | **0.20% / 97.68%** (n=974) ✅ |
+| T5 AI-polished human text | flagged | ≤5% | **2.60%** (n=500) ✅ |
+| T6 real-world, hand-checked (2025+) | precision / recall | report honestly | not run yet |
+| T7 fingerprint, seen families | top-1 accuracy | report | 62.64% (n=977) |
+
+Latency on CPU (Kaggle, fp32 ONNX): load 1.5 s, 0.7 s to score a 400-word description. ONNX matches the
+PyTorch model to within 1e-6 in probability on 200 validation texts.
+
+### Breakdowns (T1 + T2 test sets)
+
+| Slice | Human n | Machine n | FPR | TPR |
+|---|---|---|---|---|
+| < 50 words | 83 | 147 | **4.82%** | 97.96% |
+| 50-200 words | 675 | 634 | 0.30% | 100.00% |
+| > 200 words | 240 | 196 | 0.00% | 100.00% |
+| issues | 742 | 731 | 0.13% | 99.86% |
+| pull requests | 256 | 246 | 1.95% | 99.19% |
+| golang/go | 206 | 203 | 0.49% | 99.51% |
+| mdn/content | 31 | 31 | 3.23% | 100.00% |
+| python/cpython | 329 | 325 | 0.00% | 100.00% |
+| rust-lang/rust | 296 | 286 | 0.68% | 99.30% |
+| swiftlang/swift | 136 | 132 | 1.47% | 100.00% |
+
+Stricter thresholds: 0.0073 gives T1 0.20%, T2 99.59%, T5 2.00% (set `threshold: 0.0073` in
+`.github/telltale.yml`). A looser 0.0023 gives T1 0.70%, T5 3.20%.
+
+Family attribution is weakest for Kimi (1 of 20 right), MiniMax (often read as GLM) and Hy4 (often read as
+Inkling). Treat `closest_family` as a hint.
 
 ### What the false positives have in common
 
-<!-- Paste runs/hard_neg/round*_analysis.md findings: terse text, templates, non-native English,
-generated changelogs, list-heavy bodies, short bodies... -->
-
-_TBD after the hard-negative rounds._
+Mining the 3,000 highest-scoring human texts from a 100K pre-2022 pool (after round 1) showed they are
+**short** (42% under 50 words vs 13% of the pool), **list-heavy** (38% vs 8%), **PRs rather than issues**
+(63% vs 26%) and over-represent rust-lang/rust (57% vs 30%), whose PR template produces terse bulleted
+descriptions. They rarely contain code blocks (21% vs 59%). Non-ASCII ratio was no different from the pool.
 
 ## Limitations
 
 - Trained on six large projects; other communities' writing styles may score differently.
-- Short texts (<50 words) are the hardest; the Action skips texts under 30 words by default.
+- Short texts (<50 words) are the hardest (4.8% human FPR); the Action skips texts under 50 words by default.
 - Human training text is from before 2022, so it never mentions 2025+ versions or APIs. Mirrors share topics
   with their sources to limit this era leakage, and T6 checks real 2025+ text.
 - New model families appear monthly. The pipeline is cheap to rerun with new generators.
-- Non-native English writers may be over-flagged. Read the false-positive analysis above.
+- Non-native English writers may be over-flagged; this was not measured directly. Read the false-positive analysis above.
+- Terse, bulleted PR descriptions (common with PR templates) are the main source of false positives.
 
 ## Usage
 
 ```python
 from telltale.inference import OnnxScorer
-s = OnnxScorer("onnx/")              # folder with model.int8.onnx, tokenizer.json, telltale_config.json
+s = OnnxScorer("onnx/")              # folder with model.int8.onnx (fp32), tokenizer.json, telltale_config.json
 print(s.score("Fix parser crash", "body markdown...").to_dict())
 ```
 

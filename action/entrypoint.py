@@ -25,10 +25,11 @@ MARKER = "<!-- telltale-comment -->"
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 DEFAULTS: dict[str, Any] = {
     "threshold": None,          # None = use the calibrated threshold shipped with the model
-    "min_words": 30,
+    "min_words": 50,            # round 1: human FPR is 4.8% under 50 words, 0.3% at 50-200
     "label": "telltale: possibly machine-written",
     "comment": True,
     "exempt_users": [],
+    "skip_maintainers": True,   # owners/members/collaborators are not scored; set false to test on your own repo
 }
 SKIP_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
 MODEL_FILES = ["model.int8.onnx", "tokenizer.json", "telltale_config.json"]
@@ -105,7 +106,7 @@ def should_skip(item: dict, cfg: dict, text: str) -> str | None:
     login = (user.get("login") or "").lower()
     if user.get("type") == "Bot" or login.endswith("[bot]"):
         return "author is a bot"
-    if (item.get("author_association") or "").upper() in SKIP_ASSOCIATIONS:
+    if cfg.get("skip_maintainers", True) and (item.get("author_association") or "").upper() in SKIP_ASSOCIATIONS:
         return f"author is {item['author_association'].lower()}"
     if login in cfg["exempt_users"]:
         return "author is exempt"
@@ -124,7 +125,7 @@ def comment_body(score, model_repo: str, kind: str) -> str:
         f"<details>\n<summary>🔍 Telltale: this {kind} description may be machine-written "
         f"(score {score.p_machine:.2f})</summary>\n\n"
         f"| | |\n|---|---|\n"
-        f"| Score (p_machine) | **{score.p_machine:.3f}** (threshold {score.threshold:.3f}) |\n"
+        f"| Score (p_machine) | **{score.p_machine:.3f}** (threshold {score.threshold:.4f}) |\n"
         f"{fam}\n"
         "This is an automated **heuristic**, not a verdict. It only looks at the written description, not the code, "
         "and it does not judge quality: a machine-written PR can still be a good PR, and AI-polished human writing "

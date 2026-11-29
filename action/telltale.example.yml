@@ -1,6 +1,7 @@
 # Optional: .github/telltale.yml in the base repo. All keys optional.
-threshold: null            # null = calibrated threshold shipped with the model (target 1% FPR)
-min_words: 30
+threshold: null            # null = threshold shipped with the model (0.0030: 0.60% false positives on held-out human text)
+min_words: 50              # shorter texts are scored much less reliably
 label: "telltale: possibly machine-written"
 comment: true
+skip_maintainers: true     # false = also score owners/members/collaborators (handy for testing)
 exempt_users: []           # logins that are never scored

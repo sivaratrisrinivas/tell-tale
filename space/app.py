@@ -13,8 +13,11 @@ import gradio as gr  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from telltale.inference import OnnxScorer  # noqa: E402
+from telltale.text import compose, word_count  # noqa: E402
 
 MODEL_REPO = os.environ.get("TELLTALE_MODEL_REPO", "Srini410/telltale")
+MODEL_REVISION = os.environ.get("TELLTALE_MODEL_REVISION", "main")
+SHORT_WORDS = 50  # round 1: human false-positive rate is 4.8% under 50 words vs 0.3% at 50-200 words
 DISCLAIMER = (
     "**Telltale is a heuristic, not a verdict.** It estimates whether a GitHub PR or issue *description* was fully "
     "machine-written. It does not read code, does not judge quality, and is not meant to flag human writing that an "
@@ -42,7 +45,8 @@ def _load() -> OnnxScorer:
         return OnnxScorer(local)
     from huggingface_hub import snapshot_download
 
-    d = snapshot_download(MODEL_REPO, allow_patterns=["onnx/*"], token=os.environ.get("HF_TOKEN"))
+    d = snapshot_download(MODEL_REPO, revision=MODEL_REVISION, allow_patterns=["onnx/*"],
+                          token=os.environ.get("HF_TOKEN") or None)
     return OnnxScorer(Path(d) / "onnx")
 
 
@@ -54,8 +58,12 @@ def predict(title: str, body: str):
         return "Paste a title and body first.", None
     s = SCORER.score(title or "", body or "")
     verdict = "possibly machine-written" if s.flagged else "no strong machine signal"
-    md = (f"### p_machine = {s.p_machine:.3f} → **{verdict}**\n"
-          f"Threshold {s.threshold:.3f} (calibrated for ~1% false positives on held-out human text).")
+    md = (f"### p_machine = {s.p_machine:.4f} → **{verdict}**\n"
+          f"Threshold {s.threshold:.4f}, the shipped calibrated value (0.60% false positives on held-out human text).")
+    n = word_count(compose(title or "", body or ""))
+    if n < SHORT_WORDS:
+        md += (f"\n\n⚠️ Only {n} words. Below {SHORT_WORDS} words the score is much less reliable "
+               "(about 5% of short human texts get flagged), and the GitHub Action skips texts this short by default.")
     if s.closest_family:
         md += f"\n\nClosest model family: **{s.closest_family}** ({s.family_prob:.0%})"
     else:
