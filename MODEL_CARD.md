@@ -63,11 +63,61 @@ used for training or threshold fitting.
 | T3 unseen family (Mistral-Large-4) | true positive rate | ≥80% | **100.00%** (n=233) ✅ |
 | T4 unseen repo (vuejs/core) | FPR / TPR | ≤2% / ≥85% | **0.20% / 97.68%** (n=974) ✅ |
 | T5 AI-polished human text | flagged | ≤5% | **2.60%** (n=500) ✅ |
-| T6 real-world, hand-checked (2025+) | precision / recall | report honestly | not run yet |
+| T6 real-world, 2025+ GitHub, labels by provenance | precision / recall / human FPR | report honestly | **92% / 77% / 13%** (n=45: 30 machine, 15 human); ≥50 words: 94% / 85% / 8% (n=33). Small n, see below |
 | T7 fingerprint, seen families | top-1 accuracy | report | 62.64% (n=977) |
 
 Latency on CPU (Kaggle, fp32 ONNX): load 1.5 s, 0.7 s to score a 400-word description. ONNX matches the
 PyTorch model to within 1e-6 in probability on 200 validation texts.
+
+### T6: real 2025+ PRs and issues (small, read the caveats)
+
+`telltale t6` ([T6_GUIDE.md](T6_GUIDE.md)) collected 45 PRs and issues created in 2025 or later from repos outside
+training, run 29 Nov 2026. **Machine** items were opened by the Copilot coding agent or Devin apps, or carried a
+Claude Code footer or Codex task link (at most one per repo). **Human** items come from Servo, Gentoo and Asahi
+Linux, which ban AI-generated contributions. Agent footers and run links were cut before scoring.
+
+| Subset | machine / human n | precision | recall (95% CI) | human FPR (95% CI) | AUROC |
+|---|---|---|---|---|---|
+| all | 30 / 15 | 92% | 77% (59-88%) | 13% (4-38%) | 0.893 |
+| ≥ 50 words (Action default) | 20 / 13 | 94% | 85% (64-95%) | 8% (1-33%) | 0.946 |
+| < 50 words | 10 / 2 | 86% | 60% (31-83%) | 50% (9-91%) | 0.600 |
+
+| Source | flagged | median words |
+|---|---|---|
+| Copilot coding agent PRs | 8 / 8 | 118 |
+| Devin PRs | 6 / 7 | 181 |
+| Claude Code PRs | 6 / 8 | 49 |
+| Claude Code issues | 3 / 5 | 43 |
+| Codex PRs | 0 / 2 | 25 |
+| Servo, Gentoo, Asahi (human) | 2 / 15 | 87-150 |
+
+What it shows (every item was read after scoring; the record is [docs/t6/](docs/t6/)):
+
+- **Long, agent-style descriptions are caught** (Copilot 8/8, Devin 6/7). This is the case Telltale was built for.
+- **Non-English text is out of scope.** 4 machine items are not English (2 German, 1 Japanese, 1 Italian); 3 were
+  missed, including Devin's only miss. No human item was non-English. The model is English-only.
+- **Many short items barely contain writing.** 3 machine items are stubs or placeholders ("Closes #407 Migrated
+  from ...", "Draft: the body is completed once the live run is in", "docs draft"). On the human side, all 3
+  Gentoo PRs and one Asahi PR are just the project's contribution checklist plus a line or none.
+- **Short English agent text is caught, but only just.** Short Claude Code issues and PRs were mostly flagged with
+  p between 0.005 and 0.25, near the 0.003 threshold, against 0.99+ for Copilot and Devin. The model keys on
+  the verbose, sectioned style of agent prose, so terse agent text sits close to human text.
+- **The one clear English miss** is an 84-word Claude Code PR describing a throwaway CI check (p=0.002).
+- **False positives:** a 630-word Asahi PR with bold-heavy, sectioned markdown (p=0.99). Asahi bans AI, but that
+  repo's template has no AI checkbox and we can't rule out AI help, so its label is uncertain. And a 46-word
+  Servo bug report that is clearly human (p=0.02, under the Action's 50-word floor).
+- **Labels:** a Codex-linked item opened by `github-actions[bot]` is a scripted dependency-update note, so its
+  "machine" label is uncertain too.
+
+**Secondary view, filtered after reading (flatters the model; the raw table above is the headline).** Leaving out
+the 4 non-English items, the 7 near-empty items (3 machine, 4 human) and the 2 uncertain labels leaves 22 machine
+and 10 human items: precision 95%, recall 95% (95% CI 78-99%), human FPR 10% (2-40%, the Servo report). At 50+
+words: 17 of 18 machine flagged (74-99%), 0 of 8 human (0-32%).
+
+**Caveats:** 45 items, so intervals are wide. Labels come from provenance, not reading: a "no AI" policy is not
+proof, and an agent footer does not prove the agent wrote the description. The human side is three projects,
+mostly maintainers, whose writing is terse and technical; it says little about newcomers or non-native writers.
+The filters above were chosen after seeing scores, which is why they are secondary.
 
 ### Breakdowns (T1 + T2 test sets)
 
@@ -102,7 +152,9 @@ descriptions. They rarely contain code blocks (21% vs 59%). Non-ASCII ratio was 
 - Trained on six large projects; other communities' writing styles may score differently.
 - Short texts (<50 words) are the hardest (4.8% human FPR); the Action skips texts under 50 words by default.
 - Human training text is from before 2022, so it never mentions 2025+ versions or APIs. Mirrors share topics
-  with their sources to limit this era leakage, and T6 checks real 2025+ text.
+  with their sources to limit this era leakage. On real 2025+ text (T6) recall drops to 77%, mostly on non-English
+  and near-empty items.
+- Terse machine-written descriptions (a few plain sentences) score only just above the threshold, or below it.
 - New model families appear monthly. The pipeline is cheap to rerun with new generators.
 - Non-native English writers may be over-flagged; this was not measured directly. Read the false-positive analysis above.
 - Terse, bulleted PR descriptions (common with PR templates) are the main source of false positives.

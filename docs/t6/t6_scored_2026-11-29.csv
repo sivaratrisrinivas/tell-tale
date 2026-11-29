@@ -1,0 +1,613 @@
+id,source,label,label_basis,repo,kind,author,created_at,url,title,body,signature_lines_removed,n_words,verdict,p_machine,flagged,closest_family
+demian2435/demian2435#2,copilot-agent,1,PR opened by the Copilot coding agent app,demian2435/demian2435,pr,Copilot,2026-11-27T17:45:07Z,https://github.com/demian2435/demian2435/pull/2,Exclude library files from language stats and include accessible private repos,"The language chart now excludes library paths and custom exclusions, and includes private repositories accessible to `ACCESS_TOKEN`. It scans each repository’s default-branch Git tree instead of relying on GitHub’s aggregated language totals.
+
+- **Language scanning:** Sum file sizes by recognized extension, preserving language exclusions, colors, and percentages. Unrecognized files are omitted; incomplete or failed scans stop generation with a clear error.
+- **Repository access:** Use the supplied token for GraphQL requests and avoid a public-only filter. Repositories present in both connections are counted once.
+- **Documentation and coverage:** Describe extension-based classification and token permissions; add focused tests for exclusions, totals, deduplication, private-repository query behavior, and incomplete trees.",0,118,slop,0.9998399019241333,True,hy4
+kevinNdahayo/Warehouse#15,copilot-agent,1,PR opened by the Copilot coding agent app,kevinNdahayo/Warehouse,pr,Copilot,2026-11-29T00:47:20Z,https://github.com/kevinNdahayo/Warehouse/pull/15,Rename UI screenshots to descriptive filenames,"UI screenshot filenames included sequence prefixes such as `a1-`, making them less readable. This change removes those prefixes and updates the feature documentation to match.
+
+- **Screenshots:** Rename all 76 PNGs to descriptive filenames, e.g. `a1-sign-in.png` → `Sign-in.png`.
+- **References:** Update screenshot links and embedded images across the feature docs.",0,56,slop,0.999866247177124,True,gpt-oss
+mouhthekiller697/MPTM#3,copilot-agent,1,PR opened by the Copilot coding agent app,mouhthekiller697/MPTM,pr,Copilot,2026-11-28T16:53:49Z,https://github.com/mouhthekiller697/MPTM/pull/3,Improve hardware telemetry and system dashboard readability,"The native dashboard could show unreadable text in some themes, inaccurate GPU and mounted-volume metrics, and oversized storage usage for virtual filesystems. This change also makes Specs available on one page, centers per-thread CPU bars, and adds a persistent clock.
+
+- **UI:** Apply theme foreground colors consistently; center per-thread CPU load; show all Specs sections together; add a date and time to the top bar.
+- **GPU:** Report utilization per adapter and distinguish unavailable telemetry from a real 0% reading.
+- **Storage:** Use mounted filesystem capacity for partition metrics and skip `/proc`, `/sys`, and `/dev` during folder scans.",0,105,slop,0.9992280006408691,True,hy4
+viki-m13/bonds#13,copilot-agent,1,PR opened by the Copilot coding agent app,viki-m13/bonds,pr,Copilot,2026-11-29T04:10:03Z,https://github.com/viki-m13/bonds/pull/13,GRANITE-Q: Pre-registered OOS-validated corporate bond strategy replacing BEDROCK-V,"Audit and redesign the corporate bond strategy on `docs/granite_xl.html` under honest cash-ledger execution (`live_sim.py` central conventions), with strict IS-only discovery (2003–2015), pre-registration prior to touching OOS (2016–2025), and full reproducibility recorded in the repo.
+
+### Audit & IS Discovery (2003–2015 Only)
+- Diagnosed why published **BEDROCK-V** fails live-realism cash-ledger accounting (OOS +0.32% CAGR, Sh 0.02, DD −60.6%): bottom-15% raw spread/yield selection concentrates in distressed issuers (11.6% IS default rate), recovery exits trap capital in deteriorating credits, and uncapped duration amplifies drawdowns.
+- Ran staged IS-only diagnostics, feature screens, and ablations (`corps/research/granite_v2_{diag,is_screen,is_design,is_alpha,is_refine,is_final_screen}.{py,json}`).
+- Froze and committed three **GRANITE-Q** sleeves in `corps/research/granite_q_validate.py` before evaluating any 2016–2025 data:
+  - **GRANITE-Q (2–30y, K=75)**: `qv90 >= $1M`, `g1_res <= 0.50`, `matf ∈ [2, 30]`, `disc >= 3.0`, `ep <= prior_mid + 0.25`, daily rank by `ETR`, fixed 365d hold, equal-weight `1/K`.
+  - **GRANITE-Q-Mid (2–10y, K=60)**: `g1_res <= 0.50`, `matf ∈ [2, 10]`, `disc >= 2.5`, daily rank by `ETR`, fixed 365d hold, equal-weight `1/K`.
+  - **GRANITE-Q-Short (2–7y, Prop)**: `g1_res <= 0.25`, `matf ∈ [2, 7]`, `disc >= 2.0`, daily rank by `ETR`, fixed 365d hold, proportional cash sizing (`K_cash=25`, `0.5%–3%` NAV).
+
+### One-Shot OOS Validation (2016–2025) & Full Sample (2003–2025)
+All three pre-registered sleeves beat **BEDROCK-V**, **BEDROCK-V P3**, **LQD**, and **AGG** on strict one-shot OOS (`corps/research/granite_q_validation.json`):
+
+| Strategy | IS CAGR (Sh / DD) | OOS CAGR (Sh / Sh(a) / DD) | Full CAGR (Sh / DD) |
+|---|---|---|---|
+| BEDROCK-V (orig recov K=50) | +0.83% (0.04 / −70.1%) | +0.32% (0.02 / 0.01 / −60.6%) | +0.59% (0.03 / −70.1%) |
+| BEDROCK-V P3 (fixed 1y K=50) | +4.04% (0.24 / −54.9%) | +1.47% (0.03 / 0.03 / −47.6%) | +2.85% (0.15 / −54.9%) |
+| LQD (IG Corp ETF) | +5.46% (0.58 / −21.5%) | +2.91% (0.13 / 0.13 / −25.0%) | +4.36% (0.37 / −25.0%) |
+| AGG (US Agg ETF) | +3.94% (0.71 / −12.8%) | +1.65% (−0.06 / −0.06 / −18.4%) | +3.01% (0.32 / −18.4%) |
+| **GRANITE-Q (2–30y K=75)** | +6.68% (0.61 / −27.4%) | **+3.47%** (0.17 / 0.16 / −33.6%) | **+5.16%** (0.40 / −33.0%) |
+| **GRANITE-Q-Mid (2–10y K=60)** | +5.52% (0.63 / −22.5%) | **+3.93%** (**0.26** / **0.25** / **−21.6%**) | **+4.79%** (**0.45** / −22.5%) |
+| **GRANITE-Q-Short (2–7y Prop)** | +4.42% (0.74 / −15.9%) | **+3.04%** (0.19 / 0.19 / **−16.0%**) | **+3.78%** (**0.45** / **−15.9%**) |
+
+- **Timing alpha**: Same-bond entry-excess cluster bootstrap yields **+3.16% IS (`p=0.0030`)** and **+2.26% OOS (`p=0.0060`)**.
+- **Stress & capacity**: 0.00% gap between Central (`dflt_px=40`) and Harsh Stress (`dflt_px=25`, 0% coupon on breach); +2.73% OOS at `h=0.50` pt/side; +3.29% OOS at $25M and +2.95% OOS at $100M under 20% ADV; flat stability plateau across `(g1_max × disc)` and `K`.
+
+### Documentation & Web Page
+- Added `GRANITE_Q_RESEARCH.md` with full methodology, IS ablations, rejected hypotheses, OOS validation tables, and bit-for-bit reproduction commands.
+- Added `corps/research/build_granite_q_page.py` to generate `docs/granite_q_data.json` and update `docs/granite_xl.html` with interactive Chart.js equity curves, KPI cards, IS/OOS/Full comparison, stress tests, bootstrap, and era breakdowns (preserving historical audit sections below).
+
+### Reproduction
+```bash
+# 1. Rebuild augmented cache from tracked corps/data/ files
+python corps/research/engine2.py build
+python corps/research/augment_cache.py
+python corps/research/augment4_coupon.py
+python corps/research/augment5_supp.py
+
+# 2. Run pre-registered validation and rebuild docs/granite_xl.html
+python corps/research/granite_q_validate.py
+python corps/research/build_granite_q_page.py
+```",0,545,slop,0.9438753128051758,True,hy4
+Lucassimaog6/Biblioteca#2,copilot-agent,1,PR opened by the Copilot coding agent app,Lucassimaog6/Biblioteca,pr,Copilot,2026-11-26T23:46:25Z,https://github.com/Lucassimaog6/Biblioteca/pull/2,"Add user authentication, shared book catalog, and in-browser reading","Start Biblioteca with registration, login, a dashboard, and SQLite-backed user accounts. Add a shared book catalog with upload and owner-only editing, plus browser reading for EPUB and PDF files.
+
+- **Authentication:** Persist users and sessions in SQLite; protect dashboard and book APIs.
+- **Catalog:** List books platform-wide for signed-in users; upload and edit metadata or files, with editing restricted to the book’s owner.
+- **Reading:** Render EPUBs with epub.js and PDFs in the browser’s native viewer. Store each book as one file and its metadata in SQLite.",0,96,slop,0.9990577101707458,True,hy4
+t-h-omy/Volcanae#401,copilot-agent,1,PR opened by the Copilot coding agent app,t-h-omy/Volcanae,pr,Copilot,2026-11-28T14:08:29Z,https://github.com/t-h-omy/Volcanae/pull/401,Autosave after queue-end cave rewards and Brandmark transforms,"The queue-end autosave was taken inside `setGameState(resolvedState)`, before `finalizeBrandmarkTransforms()` and the cave reward re-application ran. Reloading in the same turn could therefore bring back a dead Cave Monster with its reward gone (hire, replace or rob), and Brandmark transforms would still be pending.
+
+### Changes
+
+- **`src/gameStore.ts`**
+  - The autosave code from `setGameState` moves unchanged into the module-level `autosaveLiveGameState()`, which only saves in `PLAYER_TURN`, `GAME_OVER` or `VICTORY`.
+  - `setGameState(newState, options?: { deferAutosave?: boolean })`. Calls without the option behave exactly as before.
+  - New `autosaveGame()` action that only calls the helper.
+- **`src/useAnimationEngine.ts`**
+  - New export `CaveRewardRecord` and `finishQueueResolution(resolvedState, caveRewards)`. Every store mutation that must survive `setGameState(resolvedState)` belongs in this function, before the save:
+    ```ts
+    if (resolvedState) setGameState(resolvedState, { deferAutosave: true });
+    finalizeBrandmarkTransforms();
+    if (!resolvedState) return;
+    for (const r of caveRewards) applyCaveSpecialistReward(r.drawn, r.outcome);
+    autosaveGame(); // one slot write per finished queue
+    ```
+  - The `processQueue` queue-end block now makes this single call. The `alive` guard and the teardown after the block are unchanged. The first reward application in the `CAVE_MONSTER_KILLED` handler stays.
+- **Tests:** new `src/__tests__/caveRewardAutosave.test.ts` (uses `fake-indexeddb`) covers:
+  - hire
+  - replace plus rob, with the crystals granted exactly once
+  - Brandmark finalization
+  - the phase check
+  - a plain `setGameState` call still autosaving
+  - a null `resolvedState`
+
+  The hire, replace-plus-rob and Brandmark tests fail against the old ordering.
+
+### Notes
+
+- The prompt was written against v0.134.12, but the repo is at v0.134.16. All the symbols it names matched. The version is bumped to **0.134.17** and the CHANGELOG entry is `v0.134.17 - Cave reward autosave`.
+- `SAVE_VERSION` and the save schema are unchanged, and there are no gameplay, text or presentation changes.",0,282,slop,0.9979565143585205,True,minimax
+dmang69/intentkernel#2,copilot-agent,1,PR opened by the Copilot coding agent app,dmang69/intentkernel,pr,Copilot,2026-11-29T15:42:00Z,https://github.com/dmang69/intentkernel/pull/2,"Implement v0.4 migration architecture with manifest/policy tooling, daemon/CLI, and reporting","IntentKernel v0.4 adds a full migration architecture covering manifests, backup/restore workflows, and capability preservation, plus the requested security evaluation report for metrics.csv.
+
+- **Core migration APIs**
+  - New migration manifest types and parser/serializer
+  - Capability manifest parsing/validation and token issuance
+  - Bloatware policy enforcement during validation
+
+- **Runtime integration**
+  - `migrated` daemon with IPC handling and audit emission
+  - CLI tool for backup/restore/validate/list operations
+  - IK-MOS `migrate` command wiring and IPC client support
+
+- **Testing, docs, and reporting**
+  - Migration tests for validation and policy rejection
+  - Documentation for manifest format and commands
+  - Metrics CSV enriched for reporting + new security report script
+
+Example usage:
+
+```c
+migrate_manifest_t manifest;
+migrate_backup(""migration.manifest"", &manifest);
+migrate_restore(""migration.manifest"", &manifest);
+```",0,124,slop,0.9999357461929321,True,inkling
+HitchItIs/shiny-palm-tree#1,copilot-agent,1,PR opened by the Copilot coding agent app,HitchItIs/shiny-palm-tree,pr,Copilot,2026-11-25T10:45:07Z,https://github.com/HitchItIs/shiny-palm-tree/pull/1,Expand the IHK AP1 trainer with new topics and exam mode,"Adds three practice areas number systems, procurement pricing, and SLA availability and upgrades the trainer with saved topic progress, random practice, and a five-question exam simulation.
+
+- **New generators:** Add `NumeralGenerator`, `PricingGenerator`, and `SlaGenerator` with German solution steps and corresponding unit tests.
+- **CLI and progress:** Register all topics; add a Rich menu, progress indicators backed by `stats.json`, random tasks, exam scoring with IHK grades, and streak feedback.
+- **Documentation:** Replace the placeholder README with German project, setup, test, and extension guides; declare the existing Rich dependency.
+
+New topics are registered alongside the existing generators:
+
+```python
+GENERATORS = [
+    # existing generators
+    NumeralGenerator(),
+    PricingGenerator(),
+    SlaGenerator(),
+]
+```",0,118,slop,0.9995421171188354,True,glm
+Personed/Praxis#478,devin,1,PR opened by the Devin app,Personed/Praxis,pr,devin-ai-integration[bot],2026-11-29T18:07:25Z,https://github.com/Personed/Praxis/pull/478,feat(rust): port run source collection,"## Summary
+
+Ports bounded run-source collection and attribution behavior to `modus-ui-contracts` while preserving the TypeScript implementation as the production path.
+
+- Exports the pure TypeScript helpers needed for shared conformance coverage without changing runtime behavior.
+- Adds shared fixtures covering UTF-16-aware byte budgets, URL cleanup/classification, integration/tool detection, source keys, recursive argument-reference scanning, target-run attribution, failed/non-target call filtering, and attribution errors.
+- Implements the Rust `RunSourceCollector`, including active-call metadata/reference/output budgets, insertion-ordered source retention, duplicate suppression, run completion cleanup, and terminal error propagation.
+- Documents the migrated contract in `docs/rust-ui-migration.md`.
+
+Validated locally with focused Vitest contracts, desktop `tsc --noEmit`, Biome, and the two Rust fixture tests.",3,109,slop,0.9997915625572205,True,hy4
+flotilla-ai/flotilla#204,devin,1,PR opened by the Devin app,flotilla-ai/flotilla,pr,devin-ai-integration[bot],2026-11-29T18:23:05Z,https://github.com/flotilla-ai/flotilla/pull/204,208-02: nested sidecar isolation guards,"## Summary
+Implements CAPY-208 unit 208-02 without relaxing the existing pool-machine boundary.
+
+`assertIsolated` still validates the hardened thread container unchanged; it now only permits the deterministic per-thread sidecar name `<thread>-dockerd` as a third network member while rejecting any other extra member. A new `assertSidecarIsolated` fails closed unless the sidecar uses `sysbox-runc`, is unprivileged, has no added capabilities or unconfined profile, has no host bind mounts or host Docker socket, has positive memory/CPU/PIDs limits, carries the required labels, and is attached to exactly one internal thread network.
+
+Measured gates are recorded in `docs/runlog/208-02.md`; full `make check` passed after reclaiming exhausted Docker disk space.
+
+
+
+
+<!-- devin-review-badge-begin -->
+
+---",5,108,slop,0.9997115731239319,True,hy4
+uist1idrju3i/RBOS#79,devin,1,PR opened by the Devin app,uist1idrju3i/RBOS,pr,devin-ai-integration[bot],2026-11-29T18:10:55Z,https://github.com/uist1idrju3i/RBOS/pull/79,ZMS を使う小さな製品 storage を Ruby から使えるようにする,"## 変更内容
+
+ZMS を使う小さな key-value storage を、Ruby の `Storage` から使えるようにします。opt-in で、`firmware/storage.conf`（`CONFIG_RBOS_STORAGE=y`）を指定したときだけ有効になります。
+
+- `Storage[key]` は `String` か `nil` を返します。`Storage[key] = value` と `Storage.delete(key)` は変更を非同期で受け付け、永続化が完了したかは `Storage.ready?` で確認します。同時に受け付ける変更は1件だけです。
+- key は整数の `0..7`、value は最大 24 byte の `String` です。NUL を含む値や空文字列も保存できます。
+- 各 key を ZMS の ID に直接対応させます。記録は形式バイト `0x01` と値からなり、ZMS の CRC 検査を有効にしました。起動時は既存の記録を mount し、中断によって無効になった記録は使いません。破損や mount の失敗を検出しても成功扱いにはせず、領域を自動で消去することもありません。
+- 製品用の領域は `[0x009c00, 0x00a000)` の 1 KiB で、512 byte の論理セクターを2つ使います。生成した DTS で、retention fixture の `storage0`、peer manager、MCUboot と両スロット、SoftDevice、metadata のいずれとも重ならないことを確認しました。生成した更新 HEX にも、この範囲へのデータレコードはありません。そのため、配置と形式が同じ firmware への通常の DFU ではデータが残る設計です。全消去した場合は消えます。
+- BM preflight は、retention fixture と storage を同時に有効にした構成を compile 時に拒否します。preflight と CI debug では storage を有効にして build します。API はすべて native binding なので、bytecode manifest の schema は変わりません。
+
+この PR は [#78](https://github.com/uist1idrju3i/RBOS/pull/78)（UART）の上に積んでいます。
+
+## Public API と版の増分
+
+- 影響する public API 項目: Ruby class `Storage`（`sig/storage.rbs`）、`CONFIG_RBOS_STORAGE`、board 設定の製品 storage 領域。
+- 変更前と変更後の契約、互換性の判断: `Storage` を新しく追加しました。既定では無効なので、既存の構成と API の正常な呼び出しは変わりません。
+- 版の増分: PATCH。0.x の互換追加のためです。VERSION は変更していません。
+- 非推奨・削除の場合の移行方法: 対象外です。
+
+## 検査と未確認の条件
+
+- 実行したコマンドと結果（`d19e9d5`）:
+  - `tools/mrubyc-wasm/check.sh`: exit 0。非同期の書き込み、復旧、バイナリ値、引数 matrix が PASS。
+  - Python unittest 4 suite: すべて OK（7 / 195 / 11 / 4 件）。
+  - `check-skills.py`、`check-research.py`、API 契約（42 API）、JSON、`actionlint`、`bash -n`、yomiyasu、`git diff --check`: 成功。
+  - BM preflight: PASS。retention fixture と同時に有効にした負例は、`Test retention and settings are separate from product storage` で compile が失敗します。
+  - BM debug/release（storage 有効）と `verify-evidence.py`: どちらも PASS（`real_hardware: NOT_RUN`）。storage を無効にした構成の map には `bm_zms_mount` が含まれないことも確認しました。
+- 未確認の実機動作・更新経路など: 実際の RRAM への書き込み、ZMS のセクター回収中の電源断、署名済み DFU の後もデータが残るかどうか。
+
+## 確認事項
+
+- [x] 利用者に影響する変更を CHANGELOG.md の Unreleased に記録した
+- [x] VERSION を変更する場合、数値4項目の 0–255 と image version・TWEAK の対応を確認した（VERSION は変更なし）
+- [x] agent は tag 作成・release 公開を行っていない
+
+
+
+
+<!-- devin-review-badge-begin -->
+
+---",5,240,slop,0.00010322114394512028,False,hy4
+mythiipanda/dime#1155,devin,1,PR opened by the Devin app,mythiipanda/dime,pr,devin-ai-integration[bot],2026-11-29T18:48:48Z,https://github.com/mythiipanda/dime/pull/1155,"contracts: close out null player_ids — evidence harvest, suffix-aware tokens, evidence-backed resolution tiers, live-player supplement","## What
+
+Closes out the silver_contracts null-PLAYER_ID remainder on top of the tiered resolver: **208/224 distinct null rows now resolve** (up from 168), and every remaining null is verified correct — the alternative would be wrong-id assignments.
+
+## Changes
+
+**Evidence harvest widened** (`warehouse_player_ids`): roster evidence now also comes from `silver_boxscores` (firstName/familyName per team-season), `silver_player_gamelogs`, `silver_player_season`, and `silver_hist_player_seasons` (deep history back to 1996-97, ending-year ints converted to standard season format). This is what unlocks older-season rows like Primo/SAS and Wainright/PHX that the leaders tables never covered.
+
+**Static-index suffix bug fixed**: entries whose names end in suffixes were tokenized under the suffix itself — 'Ronald Holland II' was keyed under `ii`, so last-name lookup never found him. Tokens now strip trailing jr/sr/ii/iii/iv/v before keying.
+
+**Two new resolution tiers** after the existing nickname bridge, both evidence-gated:
+- *Evidence-backed same-last tier*: any static candidate sharing the exact last name, narrowed by exact team+season roster evidence; resolves only when exactly one candidate has evidence **and** no other same-last candidate has any warehouse evidence within ±3 seasons (the era-competition guard). This resolves the nickname-in-static class — hoopshype's 'Carlton Carrington' vs static's 'Bub Carrington' — while correctly refusing common-name traps: 'Jeenathan Williams' does *not* resolve to Nate Williams just because Nate has the POR evidence.
+- *Career-edge tier*: a globally-unique last name whose singleton initial-compatible candidate has same-team evidence within ±2 seasons resolves rows for seasons the player never appeared in (waived before playing — Primo SAS 2023-24, Svi TOR 2022-23). The first iteration of this tier used mere existence evidence and was caught producing wrong ids (Taevion Kinsey → a 2007-era namesake); the same-team±2y requirement kills that hole.
+
+**Live-player supplement** (`live_player_supplement`): the nba_api static list is stale — it lacks 2025+ draftees entirely (Ugonna Onyenso, Henri Veesaar, Jayden Quaintance...). At seed time the seeders now fetch `commonallplayers` once and pass it as `extra_players`, merged into the exact/fuzzy indexes. Offline failure degrades gracefully to no supplement. Wired into `seed_salaries` and `seed_recent_market`.
+
+## Verified null floor (16 rows)
+
+Everything left null is correct under a zero-wrong-id bar:
+- genuinely ambiguous: David Jones ×2 (multiple same-named players, mismatched evidence), Jeenathan Williams ×3 (in-era Williams rivals), Taevion Kinsey ×2 / Javante McCoy (true owner missing from static, a different-era namesake exists — resolving would be a *wrong* id), Moe Harkless (Elijah/Maurice)
+- absent from the NBA's own player feed entirely: Oweh, Djurisic, Suder, Mangas, McGlothan, Moore, Key, Luis — hoopshype contracts for players no NBA data source carries; unresolvable by construction
+
+## Wrong-id validation
+
+Caught and fixed during development by direct verification against static truth: Kinsey→2007 namesake (existence tier — replaced), Jeenathan Williams→Nate Williams (unguarded evidence tier — era-competition guard added). Guard tests pin every rejection shape.
+
+## Tests
+
+14/14 in test_contract_id_resolution (7 new pins: suffix tokenization, evidence-backed nickname resolution, ambiguity rejection, career-edge tiers, supplement behavior, mismatched-evidence rejection); contract_schedules and cap-salary suites green; no_comments clean.",3,490,slop,0.9997922778129578,True,glm
+podhmo/gom#382,devin,1,PR opened by the Devin app,podhmo/gom,pr,devin-ai-integration[bot],2026-11-29T18:48:01Z,https://github.com/podhmo/gom/pull/382,wave64 closeout,"## Summary
+
+wave64 closeout records the round, synchronizes the ledgers, and adopts the full wave65 lane order.
+
+- Adds `docs/sketch/2026-11-30-wave64-round.md` with per-lane results, review/CI state, generalized pitfalls, remaining-work audit, and closeout sweep.
+- Adopts all wave65 lanes A–F in `docs/sketch/2026-11-30-wave65-prompts.md` and adds `2026-11-30-wave65-resume-prompt.md`.
+- Closes case-based visibility as not adopted and records the module-boundary example placement decision in new decision files.
+- Archives completed wave64 TODO entries, adds adopted wave65 implementation TODOs, and syncs the agent guide's `@extern` backing-witness guidance.
+
+Verification: `gofmt -l .` empty; `go vet ./...`, `go test ./...`, and `sh scripts/check-sumtype.sh` pass.",3,97,slop,0.998416543006897,True,hy4
+condor422/score-assign#11,devin,1,PR opened by the Devin app,condor422/score-assign,pr,devin-ai-integration[bot],2026-11-29T18:38:05Z,https://github.com/condor422/score-assign/pull/11,Move users to their workspace subdomain after sign-in and signup,"## Summary
+After signup the app stayed on `scoreassign.com` and only displayed `<slug>.scoreassign.com` as text in the header. Now the browser moves to the workspace subdomain built from the organization name.
+
+- `SessionContext.adopt`: in production, if the current host's tenant (`tenantSlugFromHost()`) differs from `session.tenant.slug`, it calls `window.location.assign(workspaceUrl(slug))` instead of keeping the session in memory. The new page signs in again through `/auth/refresh`.
+- `auth.ts` refresh cookie: in production it gets `domain: APP_ROOT_DOMAIN`, so the cookie set on `scoreassign.com` is also sent to `<slug>.scoreassign.com`. Dev and tests are unchanged and keep the cookie host-only.
+- `tenantSlugFromHost()` bug fix: on the bare root domain it returned `""scoreassign""` and sent it as `x-tenant-slug`. That made sign-in on `scoreassign.com` look up a tenant that doesn't exist. Only `<slug>.<root>` or `<slug>.localhost` count as tenant hosts now.
+
+| Host | `tenantSlugFromHost` | `workspaceUrl('my-org')` |
+| --- | --- | --- |
+| `scoreassign.com` | `null` (was `scoreassign`) | `https://my-org.scoreassign.com/` |
+| `www.scoreassign.com` | `null` | `https://my-org.scoreassign.com/` |
+| `afs.scoreassign.com` | `afs` | `https://my-org.scoreassign.com/` |
+
+Lint, typecheck, 41 tests and the web build pass. The redirect has not been tested in a browser: it only runs in production builds.
+
+
+
+
+<!-- devin-review-badge-begin -->
+
+---",5,203,slop,0.9489271640777588,True,minimax
+sarahsvitlik03/blackjack#2,devin,1,PR opened by the Devin app,sarahsvitlik03/blackjack,pr,devin-ai-integration[bot],2026-11-29T18:43:16Z,https://github.com/sarahsvitlik03/blackjack/pull/2,Make docs/ work on GitHub Pages (run the game in the browser with Pyodide),"## Summary
+GitHub Pages only serves static files, so the Flask app copied into `docs/` couldn't run: the live site showed the raw Jinja template (`{% macro ... %}`, `{{ url_for(...) }}`). This PR runs the same Python in the browser with Pyodide instead.
+
+- `docs/index.html` (new loader): loads Pyodide + `jinja2`, fetches `web.py`, `blackjack_game.py`, `table.html`, catches form submits, and swaps in the rendered page.
+- `docs/web.py` (replaces `docs/app.py`): browser version of `app.py`. It uses the same `typed_log`/`hand_view`/`table_view` rendering. A browser can't block on `input()`, so each answer replays the game from the start with a fixed `random.seed` and all earlier answers, then stops at the next `input()` (`GamePaused`). The game state and `blackjack_save.json` are stored in `localStorage`.
+- `docs/table.html` is an unchanged copy of `templates/index.html` (`url_for` is passed in as a stub). `docs/blackjack_game.py` and `docs/style.css` are unchanged.
+- Added `docs/.nojekyll` and a README section.
+
+Tested locally with `python3 -m http.server` in `docs/`: the page loads, takes answers, and keeps the game going after a reload.
+
+
+
+
+
+
+<!-- devin-review-badge-begin -->
+
+---",6,181,slop,0.9928187727928162,True,minimax
+dev-mansonthomas/redis-cluster-audit#11,claude-code-pr,1,body has the Claude Code footer,dev-mansonthomas/redis-cluster-audit,pr,dev-mansonthomas,2026-11-27T16:37:12Z,https://github.com/dev-mansonthomas/redis-cluster-audit/pull/11,test: CI negative check (do not merge),"## Throwaway negative CI check. DO NOT MERGE.
+
+This PR proves that CI blocks a bad change (AC3, AC4 and AC10 in `docs/specs/ci-github-actions.md`). It contains three deliberate failures:
+- `tests/test_negative_check.py`: `assert 1 == 2`. Every `test` job should fail.
+- `run_audit.sh`: an unquoted `$NEGATIVE_CHECK`. shellcheck should report SC2086 and `lint` should fail.
+- `run_audit_hotkeys.sh`: git mode `100644`. `test_scripts_are_tracked_executable` should fail.
+
+Expected: `git-pr-merge` reports `ci: failed` and `merged: false`. After that, close this PR and delete the branch.",2,84,slop,0.0019906614907085896,False,glm
+agency-kernel/kernel#36,claude-code-pr,1,body has the Claude Code footer,agency-kernel/kernel,pr,agency-kernel-bot[bot],2026-11-29T13:13:35Z,https://github.com/agency-kernel/kernel/pull/36,People directory: an individual record per person on the generic records edge,"People directory server half (lane feat/people-directory). An individual blueprint per person on the generic records edge, with server probes.
+
+
+
+Ported from lane head 8564307cafce (base 566904233038).",2,38,slop,0.0045622726902365685,True,glm
+SreeSharvesh/loc-arena#485,claude-code-pr,1,body has the Claude Code footer,SreeSharvesh/loc-arena,pr,Antonio-Tresol,2026-11-29T18:37:35Z,https://github.com/SreeSharvesh/loc-arena/pull/485,A parent names each subagent and session it starts,"Claude Code wrote and opened this pull request.
+
+Draft: the body is completed once the live run is in. Plan: issue 484.
+
+
+
+---",2,32,slop,0.00018855671805795282,False,glm
+llhtoby38/thetas-ai-showcase#2,claude-code-pr,1,body has the Claude Code footer,llhtoby38/thetas-ai-showcase,pr,llhtoby38,2026-11-22T07:13:06Z,https://github.com/llhtoby38/thetas-ai-showcase/pull/2,Refresh the showcase,"<!-- claude-projects-attribution: {""github_login"":""llhtoby38""} -->
+
+
+Replaces the May 2026 README with a short page about thetas.ai today: what it is, a prominent link to the ThetasAI organisation page for the whole company system, four demo screenshots, what it does for students, tutors and any AI, the stack and status. Screenshots use demo accounts only. Supersedes #1.",3,54,slop,0.8352500796318054,True,hy4
+tuna-os/installer#499,claude-code-pr,1,body has the Claude Code footer,tuna-os/installer,pr,hanthor,2026-11-26T03:43:40Z,https://github.com/tuna-os/installer/pull/499,feat(fishermand): mock scenarios for the installer walkthroughs,"Moved from tuna-os/fisherman#538 with its commits (subtree merge into `fisherman/`). Stacked on #495: when #495 merges, this retargets to `dev`.
+
+Adds six mock scenarios that the screenshot walkthroughs of tuna-os/installer need:
+
+- `fixed-key`: `MakeRecoveryKey` returns one documented key, so the recovery-key picture is the same in each run.
+- `no-disks`, `low-cpu`: the empty disk list and the CPU gate.
+- `recovery-key-error`, `enroll-error`, `handoff-error`: the failure pages `recovery-key-failed`, `passphrase-enroll-failed` and `handoff-failed` of `shared/flow/screens.yaml`.
+
+Mock only; the real executor does not change. New test `TestWalkthroughScenarios`; docs/FISHERMAND.md lists the names.",2,94,slop,0.8954364657402039,True,minimax
+whitecircle/halo#257,claude-code-pr,1,body has the Claude Code footer,whitecircle/halo,pr,advpropsys,2026-11-28T14:36:09Z,https://github.com/whitecircle/halo/pull/257,docs draft,"Draft, not for review yet. Do not merge.
+
+Adds two files under `.halo/`. Type of change: docs. Written with Claude Code.",1,23,slop,0.11822441965341568,True,glm
+pampa-stack/shiftanything#110,claude-code-pr,1,body has the Claude Code footer,pampa-stack/shiftanything,pr,pampa-stack,2026-11-29T14:01:44Z,https://github.com/pampa-stack/shiftanything/pull/110,PROVA #99 (da chiudere): il ponte MCP senza ripubblicazione,Ramo usa e getta per provare i controlli su VPS2. Toglie la ripubblicazione dello stato prima di ogni chiamata in `tools/verify_mcp.py`. Deve fare rosso `vps/verifica-mcp`. Non si unisce: si chiude e si cancella a fine prova.,2,45,slop,0.011751133017241955,True,hy4
+EldonsLogic/Orrery#429,claude-code-pr,1,body has the Claude Code footer,EldonsLogic/Orrery,pr,sayegh9,2026-11-29T17:12:32Z,https://github.com/EldonsLogic/Orrery/pull/429,SEC-004 CMP-023: log the coordinator thread reset,"## Plan ID
+SEC-004 CMP-023 (partner coordination).
+
+## Summary
+Tier 1 live-log entry: the coordinator thread reset (context budget); the fresh thread continues this log. Merges on green.
+
+
+
+## Tier
+Tier 1 (docs and plan, partner lane). Merges on green.
+
+## Tests run
+- `check_docs.py`: docs check: 0 error(s), 0 warning(s)
+- `check_plan_independence.py`: Plan independence OK
+- `check_repo_hygiene.py`: Repo hygiene OK (2298 files checked).
+- `check_lanes.py`: Lane check OK (partner: no edits in the other founder's lane).
+
+## Model(s) used
+Claude (coordinator), via coord-pr.",2,91,slop,0.22521445155143738,True,glm
+RealDevFathom/devfathom-commercial#141,codex-pr,1,body links a Codex task,RealDevFathom/devfathom-commercial,pr,WhatTheStack1,2026-10-28T01:03:36Z,https://github.com/RealDevFathom/devfathom-commercial/pull/141,fix(#407): [sev2] Restaurant /restaurant/staff can only link existing users; it can't invite a new wa,"Closes #407
+
+
+
+
+
+Migrated from https://github.com/WhatTheStack1/devfathom-commercial/pull/731",2,20,slop,0.00023622767184861004,False,qwen
+SciML/SciMLBenchmarks.jl#2032,codex-pr,1,body links a Codex task,SciML/SciMLBenchmarks.jl,pr,github-actions[bot],2026-11-28T06:04:43Z,https://github.com/SciML/SciMLBenchmarks.jl/pull/2032,Updated Testing for benchmarks,"This automated dependency refresh should be ignored until reviewed by @ChrisRackauckas.
+
+Verification:
+
+- `Pkg.update()` completed for `benchmarks/Testing`.
+- `Pkg.precompile(; strict = true)` completed for the updated environment.",2,31,slop,0.0012294081971049309,False,glm
+stacknoise/CodeSkimr#805,claude-code-issue,1,issue body has the Claude Code footer,stacknoise/CodeSkimr,issue,stacknoise,2026-11-27T08:06:00Z,https://github.com/stacknoise/CodeSkimr/issues/805,docs: list codeskimr modules in the query commands of BLUEPRINT.md,"<!-- claude-projects-attribution: {""github_login"":""stacknoise""} -->
+Requested by **Anton**
+
+BLUEPRINT.md (Zeile 476) listet die Abfrage-Befehle der Kommandozeile, aber noch nicht `codeskimr modules` (siehe #804, ADR 0108). Eine Änderung am Blueprint braucht das Label `blueprint-change` und Antons Entscheidung, deshalb als eigenes Ticket statt im PR #804.
+
+Vorschlag: `modules` in die Liste der Abfrage-Befehle aufnehmen, mit Verweis auf ADR 0108.",2,62,slop,0.0004236605600453913,False,hy4
+JPSAUD501/j3-bots#430,claude-code-issue,1,issue body has the Claude Code footer,JPSAUD501/j3-bots,issue,JPSAUD501,2026-11-28T12:28:32Z,https://github.com/JPSAUD501/j3-bots/issues/430,Desktop: server address screen can stay on 'Verificando…' though the server answers,Seen once in the 0.16 demo: the desktop's server address screen stayed on 'Verificando…' while the server answered 200 in about 1 ms. Restarting the desktop app cleared it. Not reproduced yet.,1,44,slop,0.9972622394561768,True,glm
+Langspan/LangSpan.dev#642,claude-code-issue,1,issue body has the Claude Code footer,Langspan/LangSpan.dev,issue,jon-lange,2026-11-28T10:46:35Z,https://github.com/Langspan/LangSpan.dev/issues/642,Launch post once real-host evidence and the first benchmark numbers exist,"Marketing, after #110 and the live benchmark (#513, #172). A post that leads with trust (fail-closed enforcement, owner-only, nothing leaves by default) and the measured results.",1,37,slop,0.24881768226623535,True,glm
+mcsrobert/homelab#1563,claude-code-issue,1,issue body has the Claude Code footer,mcsrobert/homelab,issue,mcsrobert,2026-11-26T13:33:12Z,https://github.com/mcsrobert/homelab/issues/1563,Probe the NAS NFS port,"Part of #1500.
+
+Add a `tcp_connect` probe to `${NAS_IP}:2049`. A NAS outage currently shows up only as pods stuck on their NFS mounts.",1,28,slop,0.01476153265684843,True,glm
+kaaasi/traders-redone#307,claude-code-issue,1,issue body has the Claude Code footer,kaaasi/traders-redone,issue,kaaasi,2026-11-29T16:46:57Z,https://github.com/kaaasi/traders-redone/issues/307,R10F-B1: HostSettingsNewGameDifferentialTests erkennt den Rücklauftakt des Hosts nur grob,"P3 aus [Review einstellungen-feldguete](https://github.com/kaaasi/traders-redone/blob/review/einstellungen-feldguete/docs/reviews/2026-11-29-einstellungen-feldguete.md) (B-1) zu #300: Mutationen M1 (Kernwarten ohne Szenen-Rücklauf) und M2 (ein Rücklauf mehr) bleiben in diesem Test grün; andere Menütests werden rot. Mitnahme mit dem nächsten Lauf an `tests/Traders.Tests/App/HostSettings*`.
+
+
+
+---",2,43,slop,1.1861900929943658e-05,False,hy4
+servo/servo#50241,servo-pr,0,Servo bans AI-generated contributions,servo/servo,pr,mxmgorin,2026-11-25T18:47:26Z,https://github.com/servo/servo/pull/50241,webgl: Check texSubImage2D format and type against the existing image,"This makes `texSubImage2D` take the internal format from the image it updates and check `type` against it, as spec [(3.8.5)](https://registry.khronos.org/OpenGL/specs/es/3.0/es_spec_3.0.pdf#nameddest=subsection.3.8.5) requires. It used to check `format` as an internal format, so the WebGL 2 `RED`, `RG` and `*_INTEGER` formats failed with `INVALID_ENUM` and three.js rendered lit materials black. This also fixes the colors in the example from https://github.com/servo/servo/issues/23023#issuecomment-6598648489.
+
+Testing: One more WebGL subtest passes; added a new WPT test that covers accepted and rejected combinations.
+Fixes: #50233",0,87,human,0.0001353687548544258,False,glm
+servo/servo#50237,servo-pr,0,Servo bans AI-generated contributions,servo/servo,pr,Loirooriol,2026-11-25T17:03:38Z,https://github.com/servo/servo/pull/50237,layout: Simplify flex layout with some `FragmentAndLogicalRect`,"In a few places we were storing the `Arc<BoxFragment>` and its `LogicalRect<Au>` separately. This uses `FragmentAndLogicalRect` to store them as a single entity.
+
+Testing: Not needed, no behavior change",0,36,human,8.398306090384722e-05,False,glm
+servo/servo#50256,servo-pr,0,Servo bans AI-generated contributions,servo/servo,pr,mxmgorin,2026-11-26T15:22:54Z,https://github.com/servo/servo/pull/50256,fonts: Cache typographic bounds of glyphs,"This makes canvas `measureText` and `fillText` calls about 2x faster on Latin text and over 6x faster on CJK text. Both need the bounds of every glyph, which are now cached per glyph, like the advances.
+
+Median of 5 runs of `./mach run --release --headless -x measure-text.html`,  i7-10750H, Linux:
+
+ <details><summary>measure-text.html</summary>
+ 
+```html
+  <!doctype html>
+  <meta charset=""utf-8"">
+  <canvas></canvas>
+  <script>
+  const ctx = document.querySelector(""canvas"").getContext(""2d"");
+  ctx.font = ""16px sans-serif"";
+
+  function bench(name, call) {
+    for (let i = 0; i < 1000; i++) call();
+    const calls = 20000;
+    const start = performance.now();
+    for (let i = 0; i < calls; i++) call();
+    const us = (performance.now() - start) * 1000 / calls;
+    console.log(`${name}: ${us.toFixed(2)} us per call`);
+  }
+
+  const latin = ""The quick brown fox jumps over the lazy dog"";
+  const cjk = ""日本語の文字を測る"";
+  bench(""measureText, Latin"", () => ctx.measureText(latin));
+  bench(""measureText, CJK"", () => ctx.measureText(cjk));
+  bench(""fillText, Latin"", () => ctx.fillText(latin, 0, 20));
+  </script>
+```
+
+</details>
+
+| | main | this PR |
+|---|---|---|
+| `measureText`, Latin | 34.6 µs | 17.4 µs |
+| `measureText`, CJK | 52.8 µs | 8.0 µs |
+| `fillText`, Latin | 34.9 µs | 17.7 µs |
+
+Testing: No behavior change, covered by the existing tests.",0,202,human,0.000766359269618988,False,glm
+servo/servo#50263,servo-issue,0,Servo bans AI-generated contributions,servo/servo,issue,skyz1,2026-11-26T23:18:02Z,https://github.com/servo/servo/issues/50263,Measuring allocations of weak referenceable interfaces crashes on windows,"**Describe the bug:**
+
+Measuring allocations of weak referenceable interfaces crashes on windows. A likely cause is that a pointer to the DOM object is used while the allocation starts 2 bytes earlier at the start of the `Rc` wrapping it.
+
+**To Reproduce:**
+
+1. Run `.\mach run 'data:text/html,%3Ccanvas%3E%3C/canvas%3E'`
+2. Open `about:memory` in a second tab
+3. Click `Measure`
+
+**Platform:**
+Windows 10
+Intel x86",0,71,human,0.0020927947480231524,False,glm
+servo/servo#50248,servo-issue,0,Servo bans AI-generated contributions,servo/servo,issue,mrobinson,2026-11-26T09:41:43Z,https://github.com/servo/servo/issues/50248,`<optgroup>` and `<option>` descendants of `<select>` should be in the flat tree,"The specifications says that these elements should be part of the flat tree. Currently the `<select>` element doesn't include them in the tree at all as the contents of the `<select>` are rendered by an embedder widget. In addition, it's quite likely that for some `<select multiple>` we should render a widget using CSS as other browsers do.",0,70,human,4.323575194575824e-05,False,glm
+servo/servo#50014,servo-issue,0,Servo bans AI-generated contributions,servo/servo,issue,leowatts,2026-11-17T19:13:13Z,https://github.com/servo/servo/issues/50014,Disable autocomplete in URL bar on Android,"**Describe the bug:**
+Discovered when trying to type `shell.duckdb.org`. I typed `shell` then when pressing `.`, it autocompleted to `she'll.`. Other browsers do not do this.
+
+**To Reproduce:**
+Type `shell.` into URL bar
+
+**Platform:**
+Google Pixel 7a
+Android 17",0,46,human,0.019538599997758865,True,glm
+gentoo/gentoo#47063,gentoo-pr,0,Gentoo bans AI-generated contributions,gentoo/gentoo,pr,madmartin,2026-11-14T23:05:38Z,https://github.com/gentoo/gentoo/pull/47063,net-ftp/atftp: add 0.8.2,"<!-- Please put the pull request description above -->
+
+---
+
+Please check all the boxes that apply:
+
+- [x] I can submit this contribution in agreement with the [Copyright Policy](https://www.gentoo.org/glep/glep-0076.html#certificate-of-origin).
+- [x] I have certified the above via adding a `Signed-off-by` line to *every* commit in the pull request.
+- [x] This contribution has not been created with the assistance of Natural Language Processing artificial intelligence tools, in accordance with the [AI policy](https://wiki.gentoo.org/wiki/Project:Council/AI_policy).
+- [x] I have run `pkgcheck scan --commits --net` to check for issues with my commits.
+
+Please note that all boxes must be checked for the pull request to be merged.",0,98,human,2.9516697395592928e-05,False,glm
+gentoo/gentoo#47104,gentoo-pr,0,Gentoo bans AI-generated contributions,gentoo/gentoo,pr,hamarituc,2026-11-21T10:14:35Z,https://github.com/gentoo/gentoo/pull/47104,media-radio/qlog: fix desktop file validation error,"Closes: https://bugs.gentoo.org/986647
+
+---
+
+Please check all the boxes that apply:
+
+- [x] I can submit this contribution in agreement with the [Copyright Policy](https://www.gentoo.org/glep/glep-0076.html#certificate-of-origin).
+- [x] I have certified the above via adding a `Signed-off-by` line to *every* commit in the pull request.
+- [x] This contribution has not been created with the assistance of Natural Language Processing artificial intelligence tools, in accordance with the [AI policy](https://wiki.gentoo.org/wiki/Project:Council/AI_policy).
+- [x] I have run `pkgcheck scan --commits --net` to check for issues with my commits.
+
+Please note that all boxes must be checked for the pull request to be merged.",0,103,human,1.965490446309559e-05,False,glm
+gentoo/gentoo#47052,gentoo-pr,0,Gentoo bans AI-generated contributions,gentoo/gentoo,pr,rahilarious,2026-11-13T14:01:35Z,https://github.com/gentoo/gentoo/pull/47052,Podman stack 2611,"<!-- Please put the pull request description above -->
+
+---
+
+Please check all the boxes that apply:
+
+- [x] I can submit this contribution in agreement with the [Copyright Policy](https://www.gentoo.org/glep/glep-0076.html#certificate-of-origin).
+- [x] I have certified the above via adding a `Signed-off-by` line to *every* commit in the pull request.
+- [x] This contribution has not been created with the assistance of Natural Language Processing artificial intelligence tools, in accordance with the [AI policy](https://wiki.gentoo.org/wiki/Project:Council/AI_policy).
+- [x] I have run `pkgcheck scan --commits --net` to check for issues with my commits.
+
+Please note that all boxes must be checked for the pull request to be merged.",0,98,human,2.0142713765380904e-05,False,glm
+AsahiLinux/AsahiLinux.github.io#138,asahi,0,Asahi Linux bans AI-generated contributions,AsahiLinux/AsahiLinux.github.io,pr,davide125,2026-11-02T03:43:42Z,https://github.com/AsahiLinux/AsahiLinux.github.io/pull/138,fedora: update for f45 release,"In preparation for the upcoming release.
+
+---
+
+Please check all boxes that apply:
+
+- [x] This code was developed in accordance with the Asahi Linux [Copyright Policy](https://asahilinux.org/copyright)
+- [x] I have not used generative AI/LLMs to develop this code, in accordance with the Asahi Linux [LLM Policy](https://asahilinux.org/llm-policy)
+- [x] I have certified the above by adding a `Signed-off-by:` trailer to *every* commit
+
+All boxes must be checked before your pull request can be reviewed.",0,79,human,1.5146342775551602e-05,False,glm
+AsahiLinux/linux#673,asahi,0,Asahi Linux bans AI-generated contributions,AsahiLinux/linux,issue,sempiternal-aurora,2026-11-09T12:05:50Z,https://github.com/AsahiLinux/linux/issues/673,Build failure with CONFIG_DRM_TYR=m,"### Description
+
+Setting CONFIG_DRM_TYR to m on asahi-7.3.3-1 causes the following build failure:
+```log
+  CC [M]  drivers/mmc/host/meson-mx-sdio.o
+error[E0063]: missing fields `flags` and `gem_range` in initializer of `OpMapRequest<'_, '_, _>`
+   --> /nix/store/h9pvymrwhhspfm9iazga4d93c7bla2fj-linux-asahi-7.3.3-dev/lib/modules/7.3.3/source/drivers/gpu/drm/tyr/vm.rs:449:37
+    |
+449 |                 gpuvm_unique.sm_map(OpMapRequest {
+    |                                     ^^^^^^^^^^^^ missing `flags` and `gem_range`
+
+  CC      drivers/hv/connection.o
+```
+This seems to arise from https://github.com/AsahiLinux/linux/commit/fd637905b0d62de21b94ce58524849a45ab742dd, where we add extra fields to OpMapRequest, but don't add them to where Tyr uses them in `drivers/gpu/drm/tyr/vm.rs`.
+
+### Repro Steps
+
+Set `CONFIG_DRM_TYR=m` on asahi-7.3.3-1, and then attempt to build the kernel
+
+### Expected Behaviour
+
+The build should complete without any problems.
+
+### Upload Files
+
+_No response_
+
+### Please agree to the following
+
+- [ ] I have reproduced this on Fedora Asahi Remix
+- [x] I have isolated this issue to software vendored by Asahi Linux
+- [x] I am not acting as a meat proxy for an LLM",0,145,human,1.2011169019388035e-06,False,glm
+AsahiLinux/m1n1#754,asahi,0,Asahi Linux bans AI-generated contributions,AsahiLinux/m1n1,pr,svenpeter42,2026-11-01T16:15:22Z,https://github.com/AsahiLinux/m1n1/pull/754,hv: Handle OSLAR and SMPRI traps in C,"OSLAR_EL1 traps to EL2 because we're using debug features for breakpoints in the HV and this has become noisy on M5. I don't quite understand why SMPRI traps to EL2 but this has also gotten quite noisy.
+Handle both of them in C.
+
+<!-- Please describe your pull request here -->
+
+---
+
+Please check all boxes that apply:
+
+- [X] This code was developed in accordance with the Asahi Linux [Copyright Policy](https://asahilinux.org/copyright)
+- [X] I have not used generative AI/LLMs to develop this code, in accordance with the Asahi Linux [LLM Policy](https://asahilinux.org/llm-policy)
+- [X] I have certified the above by adding a `Signed-off-by:` trailer to *every* commit
+
+All boxes must be checked before your pull request can be reviewed.",0,119,human,4.61632134829415e-06,False,glm
+AsahiLinux/m1n1#746,asahi,0,Asahi Linux bans AI-generated contributions,AsahiLinux/m1n1,pr,jannau,2026-10-29T23:48:15Z,https://github.com/AsahiLinux/m1n1/pull/746,"Support DCP initialization on all M3, M3 Pro and M3 Max devices","Add a generic way for creating DCP and Disp0 reserved memory nodes. This is based on parsing `segment-ranges` in `iop-dcp-nub` and the apply matching mappings for both streams `dart-disp0`.
+The intention is to switch the existing handling for M1 and M2 to this generic code after testing and delete more than 250 lines of then unused tables and code.
+The same applies to to `dcpext` witht he difference that M2 devices already use generic code.
+
+---
+
+Please check all boxes that apply:
+
+- [x] This code was developed in accordance with the Asahi Linux [Copyright Policy](https://asahilinux.org/copyright)
+- [x] I have not used generative AI/LLMs to develop this code, in accordance with the Asahi Linux [LLM Policy](https://asahilinux.org/llm-policy)
+- [x] I have certified the above by adding a `Signed-off-by:` trailer to *every* commit
+
+All boxes must be checked before your pull request can be reviewed.",0,155,human,5.285170573188225e-06,False,glm
+AsahiLinux/muvm#257,asahi,0,Asahi Linux bans AI-generated contributions,AsahiLinux/muvm,pr,s0ullight,2026-11-29T14:41:14Z,https://github.com/AsahiLinux/muvm/pull/257,guest: make virtual input devices usable by the guest user,"The guest has no login session, so udev's uaccess rules never give the user access to device nodes, and the user does not have input as a supplementary group. Devices created by guest programs through /dev/uinput, such as the emulated gamepads of Steam Input, get root:input with mode 0660 and games cannot open them: a controller that works in the Steam UI is not seen by any game once Steam Input is enabled. The devices muvm forwards itself are already chowned to the user in hidpipe, the others were not.
+
+Install a udev rule before starting systemd-udevd that gives the guest user ownership of virtual input devices.
+
+---
+
+Please check all boxes that apply:
+
+- [x] This code was developed in accordance with the Asahi Linux [Copyright Policy](https://asahilinux.org/copyright)
+- [x] I have not used generative AI/LLMs to develop this code, in accordance with the Asahi Linux [LLM Policy](https://asahilinux.org/llm-policy)
+- [x] I have certified the above by adding a `Signed-off-by:` trailer to *every* commit
+
+All boxes must be checked before your pull request can be reviewed.",0,185,human,1.5387075109174475e-05,False,minimax
+AsahiLinux/widevine-installer#22,asahi,0,Asahi Linux bans AI-generated contributions,AsahiLinux/widevine-installer,pr,vintoware,2026-11-19T23:58:46Z,https://github.com/AsahiLinux/widevine-installer/pull/22,Use the official Linux arm64 Widevine CDM,"Google now ships a native **Linux arm64** Widevine CDM through Chrome's component update service (app id `oimompecagnajdejgnnjijobebaeigek`). This PR switches to it, which means we no longer need to extract the CDM from a LaCrOS image or patch it.
+
+Approach adapted from https://github.com/mostman/Slackbuilds/tree/Slackwareaarch64-current/widevine
+
+## Why the patches are no longer needed
+
+From inspecting the current build (4.10.3112.0):
+
+- **Page size:** its `LOAD` segments are aligned to 64K (`0x10000`), so it loads on 16K-page kernels without changes.
+- **glibc:** the newest symbol version it uses is `GLIBC_2.17`, the oldest glibc with aarch64 support, so the 2.36 check is gone.
+- **Manifest:** the bundled `manifest.json` already lists the `linux_arm64` platform.
+
+## Changes
+
+- **Always the latest version:** each run asks the update service for the latest version. If it is newer than the installed one, or nothing is installed, the script downloads it, checks it against the SHA-256 the service returns, unpacks it with Python's `zipfile` and installs it. Otherwise it prints that Widevine is up to date and exits. Re-running `widevine-installer` updates the CDM.
+- **Installed version:** read from `$INSTALL_BASE/WidevineCdm/manifest.json`. That path also resolves for the old LaCrOS layout, so existing installs upgrade.
+- **Removed:**
+  - `widevine_fixup.py`
+  - the `squashfs-tools` dependency
+  - the glibc check
+  - the empty `linux_x64/libwidevinecdm.so` file Chromium used to need
+- **Install layout:** the CDM files go directly into `$INSTALL_BASE/WidevineCdm/` in Chrome's own layout, and `gmp-widevinecdm/system-installed/` links to them for Firefox.
+- **Upgrades:** leftovers from the old layout are removed.
+- **Cleanup:** the work directory is now deleted on exit, including when the script fails.
+- **Docs:** the README and the disclaimer text are updated.
+
+Firefox prefs, `MOZ_GMP_PATH` setup, the Chromium `WidevineCdm` symlink and `--distinstall` are unchanged, except that `--distinstall` no longer installs the fixup script.
+
+## Testing
+
+All tests ran on Fedora Asahi 45 with a 16K page kernel.
+
+### Installer
+
+Each run was non-root, with `INSTALL_BASE` pointing to a scratch directory:
+
+- **Fresh install:** 4.10.3112.0 was downloaded, the checksum matched, and it installed with the links resolving.
+- **Re-run:** reports that Widevine is up to date and skips the download.
+- **Old LaCrOS layout (4.10.2662.3):** upgraded to 4.10.3112.0, with the old files removed and `README` kept.
+- **Newer version installed:** left alone.
+- **Unreadable installed manifest:** reinstalled.
+- **Update service unreachable:** the script fails with curl's error and installs nothing.
+- **Loading:** the unmodified library loads with `dlopen`, and `GetCdmVersion()` returns `4.10.3112.0`.
+
+### DRM playback
+
+Each browser ran headless with a fresh profile and played Shaka's Widevine test stream (`angel-one-widevine`, license from `cwip-shaka-proxy.appspot.com/no_auth`). Results after 15 s:
+
+| Browser | How the CDM was provided | Played | Frames decoded (dropped) | License time | Keys |
+|---|---|---|---|---|---|
+| Firefox 160 | `MOZ_GMP_PATH` pointing at the installed `gmp-widevinecdm/system-installed` dir, plus the shipped `gmpwidevine.js` prefs | 14.9 s | 371 (0) | 0.21 s | 5/5 `usable` |
+| Chromium 157 (Fedora) | bundled-CDM path: a copy of `/usr/lib64/chromium-browser` whose `WidevineCdm` symlink points at the installed `WidevineCdm/`, the same layout this installer creates | 15.0 s | 378 (0) | 0.17 s | 5/5 `usable` |
+| Chromium 157 (Fedora) | per-profile component path (`latest-component-updated-widevine-cdm` hint file) | 15.0 s | 378 (0) | 0.18 s | 5/5 `usable` |
+
+- **Firefox logs:** the `GMP` log shows `gmp-widevinecdm version=4.10.3112.0` being registered and the CDM being created.
+- **Chromium bundled path:** works without the `linux_x64` stub file. The only `linux_x64` string left in the binary is a sandbox allowlist entry for `/opt/google/chrome`, which doesn't affect finding the CDM.
+- **Control:** Chromium with no CDM provided fails `requestMediaKeySystemAccess` with `NotSupportedError`, so the passing runs used the installed CDM.
+
+### Real install
+
+- **Root install:** installed system-wide as root into `/var/lib/widevine`. Widevine playback works on the Bitmovin DRM demo: https://bitmovin.com/demos/drm/
+
+Closes #21",1,630,human,0.9923835396766663,True,minimax
