@@ -24,11 +24,11 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    # No `cache: pip` here: setup-python only looks for dependency files inside the caller's workspace, and this
+    # action's requirements.txt lives under _actions/, so the caller's job would fail. pip installs take ~15 s.
+    - uses: actions/setup-python@v6
       with:
         python-version: "3.11"
-        cache: pip
-        cache-dependency-path: ${{ github.action_path }}/requirements.txt
     - name: Cache model
       uses: actions/cache@v4
       with:

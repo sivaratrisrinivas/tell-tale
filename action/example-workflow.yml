@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: sivaratrisrinivas/tell-tale/action@v0.1.0
+      - uses: sivaratrisrinivas/tell-tale/action@v0.1.1
         with:
           model-repo: Srini410/telltale
           # The model repo is private for now: add a Hugging Face READ token as a repo secret named HF_TOKEN.

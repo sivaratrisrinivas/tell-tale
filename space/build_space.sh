@@ -2,7 +2,8 @@
 # Assemble a deployable Space folder (app + the pure-python modules it needs) and push it to the Hub.
 #
 # Usage:   space/build_space.sh <hf-user>/<space-name>
-# Needs:   HF_TOKEN with write access (to create the Space and upload to it).
+# Needs:   a Hugging Face PRO account (free accounts get 402: only static Spaces are free),
+#          HF_TOKEN with write access (to create the Space and upload to it).
 # Optional:
 #   SPACE_HF_TOKEN  a READ token stored as the Space's HF_TOKEN secret, so the Space can download a private model.
 #                   Leave unset if the model repo is public.
