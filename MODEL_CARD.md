@@ -91,20 +91,33 @@ Linux, which ban AI-generated contributions. Agent footers and run links were cu
 | Codex PRs | 0 / 2 | 25 |
 | Servo, Gentoo, Asahi (human) | 2 / 15 | 87-150 |
 
-What it shows:
+What it shows (every item was read after scoring; the record is [docs/t6/](docs/t6/)):
 
 - **Long, agent-style descriptions are caught** (Copilot 8/8, Devin 6/7). This is the case Telltale was built for.
-- **Terse agent text is missed.** Short Claude Code and Codex bodies score like human text. The model learned the
-  verbose, sectioned style of chatbot and agent prose, not "any machine-written text".
-- **Non-English text is out of scope.** All 3 non-English machine items (German, Japanese) were missed; the model
-  is English-only.
-- **Some "machine" items barely contain writing** (a migration stub, a draft placeholder, an automated
-  dependency-refresh note). Their misses say little about the detector.
-- **False positives:** a 630-word Asahi PR heavy with bold markdown (p=0.99; the project bans AI, but we can't
-  rule out AI help) and a 46-word Servo bug report (p=0.02, under the Action's 50-word floor).
-- **Caveats:** 45 items, so intervals are wide. Labels come from provenance, not from reading: a "no AI" policy is
-  not proof, and an agent footer does not prove the agent wrote the description. The human side is three
-  projects only.
+- **Non-English text is out of scope.** 4 machine items are not English (2 German, 1 Japanese, 1 Italian); 3 were
+  missed, including Devin's only miss. No human item was non-English. The model is English-only.
+- **Many short items barely contain writing.** 3 machine items are stubs or placeholders ("Closes #407 Migrated
+  from ...", "Draft: the body is completed once the live run is in", "docs draft"). On the human side, all 3
+  Gentoo PRs and one Asahi PR are just the project's contribution checklist plus a line or none.
+- **Short English agent text is caught, but only just.** Short Claude Code issues and PRs were mostly flagged with
+  p between 0.005 and 0.25, near the 0.003 threshold, against 0.99+ for Copilot and Devin. The model keys on
+  the verbose, sectioned style of agent prose, so terse agent text sits close to human text.
+- **The one clear English miss** is an 84-word Claude Code PR describing a throwaway CI check (p=0.002).
+- **False positives:** a 630-word Asahi PR with bold-heavy, sectioned markdown (p=0.99). Asahi bans AI, but that
+  repo's template has no AI checkbox and we can't rule out AI help, so its label is uncertain. And a 46-word
+  Servo bug report that is clearly human (p=0.02, under the Action's 50-word floor).
+- **Labels:** a Codex-linked item opened by `github-actions[bot]` is a scripted dependency-update note, so its
+  "machine" label is uncertain too.
+
+**Secondary view, filtered after reading (flatters the model; the raw table above is the headline).** Leaving out
+the 4 non-English items, the 7 near-empty items (3 machine, 4 human) and the 2 uncertain labels leaves 22 machine
+and 10 human items: precision 95%, recall 95% (95% CI 78-99%), human FPR 10% (2-40%, the Servo report). At 50+
+words: 17 of 18 machine flagged (74-99%), 0 of 8 human (0-32%).
+
+**Caveats:** 45 items, so intervals are wide. Labels come from provenance, not reading: a "no AI" policy is not
+proof, and an agent footer does not prove the agent wrote the description. The human side is three projects,
+mostly maintainers, whose writing is terse and technical; it says little about newcomers or non-native writers.
+The filters above were chosen after seeing scores, which is why they are secondary.
 
 ### Breakdowns (T1 + T2 test sets)
 
@@ -139,9 +152,9 @@ descriptions. They rarely contain code blocks (21% vs 59%). Non-ASCII ratio was 
 - Trained on six large projects; other communities' writing styles may score differently.
 - Short texts (<50 words) are the hardest (4.8% human FPR); the Action skips texts under 50 words by default.
 - Human training text is from before 2022, so it never mentions 2025+ versions or APIs. Mirrors share topics
-  with their sources to limit this era leakage. On real 2025+ text (T6) recall drops to 77%, mostly on short
-  or non-English agent text.
-- Terse machine-written descriptions (a few plain sentences) usually pass unflagged.
+  with their sources to limit this era leakage. On real 2025+ text (T6) recall drops to 77%, mostly on non-English
+  and near-empty items.
+- Terse machine-written descriptions (a few plain sentences) score only just above the threshold, or below it.
 - New model families appear monthly. The pipeline is cheap to rerun with new generators.
 - Non-native English writers may be over-flagged; this was not measured directly. Read the false-positive analysis above.
 - Terse, bulleted PR descriptions (common with PR templates) are the main source of false positives.
