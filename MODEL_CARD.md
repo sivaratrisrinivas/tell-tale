@@ -63,7 +63,7 @@ used for training or threshold fitting.
 | T3 unseen family (Mistral-Large-4) | true positive rate | ≥80% | **100.00%** (n=233) ✅ |
 | T4 unseen repo (vuejs/core) | FPR / TPR | ≤2% / ≥85% | **0.20% / 97.68%** (n=974) ✅ |
 | T5 AI-polished human text | flagged | ≤5% | **2.60%** (n=500) ✅ |
-| T6 real-world, hand-checked (2025+) | precision / recall | report honestly | not run yet |
+| T6 real-world, hand-checked (2025+) | precision / recall | report honestly | pending: run `telltale t6` ([T6_GUIDE.md](T6_GUIDE.md)) |
 | T7 fingerprint, seen families | top-1 accuracy | report | 62.64% (n=977) |
 
 Latency on CPU (Kaggle, fp32 ONNX): load 1.5 s, 0.7 s to score a 400-word description. ONNX matches the

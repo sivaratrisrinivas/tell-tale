@@ -283,6 +283,14 @@ def cmd_eval(a):
     print(p.read_text())
 
 
+def cmd_t6(a):
+    from .eval.t6 import run
+
+    p = run(a.model, a.model_repo, a.out, since=a.since, seed=a.seed, from_csv=a.from_csv)
+    print(p.read_text())
+    print(f"Wrote {p} and {p.parent / 't6_scored.csv'}")
+
+
 # -- M8 ---------------------------------------------------------------------------------
 def cmd_export(a):
     import pandas as pd
@@ -356,6 +364,13 @@ def main(argv=None):
     s.add_argument("--model", required=True); s.add_argument("--table", default=str(TABLE)); s.add_argument("--out", default="runs/reports/eval.md")
     s.add_argument("--realworld", default="runs/data/t6_candidates.csv"); s.add_argument("--latency-onnx"); s.add_argument("--title", default="Telltale evaluation")
     s.set_defaults(f=cmd_eval)
+
+    s = sub.add_parser("t6", help="T6 real-world check: collect 2025+ GitHub items and score them")
+    s.add_argument("--model", help="local ONNX folder; default downloads --model-repo")
+    s.add_argument("--model-repo", default="Srini410/telltale"); s.add_argument("--out", default="runs/t6")
+    s.add_argument("--since", default="2025-01-01"); s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--from-csv", help="re-score this CSV instead of collecting (keeps verdict edits)")
+    s.set_defaults(f=cmd_t6)
 
     s = sub.add_parser("export", help="M8"); s.add_argument("--model", required=True); s.add_argument("--out", default="runs/onnx")
     s.add_argument("--table", default=str(TABLE)); s.add_argument("--precision", choices=["auto", "int8", "fp32"], default="auto")
