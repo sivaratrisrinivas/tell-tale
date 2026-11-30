@@ -255,7 +255,7 @@ def run(model_dir: str | None, model_repo: str, out_dir: str = "runs/t8", since:
     if model_dir is None:
         from huggingface_hub import snapshot_download
 
-        model_dir = str(Path(snapshot_download(model_repo, allow_patterns=["onnx/*"], local_dir="runs/shipped")) / "onnx")
+        model_dir = str(Path(snapshot_download(model_repo, allow_patterns=["onnx/*"], local_dir=f"runs/shipped/{model_repo.replace('/', '__')}")) / "onnx")
     scorer = OnnxScorer(model_dir)
     print(f"Scoring {len(df)} items...")
     d = score(df, scorer)

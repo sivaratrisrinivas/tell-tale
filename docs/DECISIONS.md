@@ -181,3 +181,27 @@ can't separate that from style drift, and the raw table stands.
 
 The fallback (recent human text from no-AI-policy projects, retrain, re-run T1-T8) is proposed in docs/t8/README.md
 and is **not started**; it waits for the owner's OK.
+
+## 2026-11-30: round 2 plan and what counts as success (written before any round 2 run)
+
+The owner approved the T8 fallback. Round 2 adds recent human text; details and commands in ROUND2_GUIDE.md.
+
+- **Sources** (configs/recent.yaml): Servo since 2024-06-27 (servo/servo#32287 merged), Gentoo since 2024-04-14
+  (Council vote), Asahi Linux 2025+ (its policy page gives no date, so the same conservative window as T6), Godot since
+  2026-06-30 (2026 contribution policy: no AI-generated text in human-to-human communication). Only items created
+  after each policy. Other projects with bans but no verified start date are listed in the config, not used.
+- **Same rules as the human set:** bots out, body >= 30 words, same normalizer, MinHash dedupe; plus agent footers
+  dropped, at most 1,500 per repo and 100 per author.
+- **Mirrors for every recent item** (training families, no quota'd ones), so project identity can't stand in for
+  "human". Splits 80/10/10 train / val / `recent_test` (reported as T1r and T2r). T1-T5 keep their old test sets.
+- **No new hard-negative round.** Round 2 changes one thing, so its effect on T8 can be read directly. Hard-negative
+  rounds that were mined but never mirrored are no longer pulled into train by `data build` (round 2's mined ids
+  existed from the round 1 notebook and would have added 3,000 human rows with no mirrors).
+- **Leaks:** T8 repos, training repos and the T4 repo can't be sources; T6 ids and the owner's T8 ids are excluded.
+  T6's human side comes from Servo, Gentoo and Asahi, which are now training projects, so after round 2 **T6's
+  human FPR is no longer an out-of-distribution number** and is reported with that caveat.
+- **Round 2 replaces round 1 only if** T8 on the same 580 items is <= 3.0% (the bar above, unchanged) **and** T1
+  <= 1%, T2 >= 90%, T3 >= 80%, T4 within target and T5 <= 5% (the v1 targets). T1r, T2r, T6 and T7 are reported.
+  Until then the Action keeps round 1 (`Srini410/telltale`); round 2 goes to `Srini410/telltale-r2`.
+- **If T8 still fails:** check whether the 2026 flags concentrate on posts that look AI-assisted (hand-labelled
+  subset) before any further retraining.

@@ -70,9 +70,13 @@ def save_round(mined: pd.DataFrame, pool: pd.DataFrame, round_no: int, out_dir: 
     return out
 
 
-def all_mined_ids(out_dir: str | Path = "runs/hard_neg") -> set[str]:
+def all_mined_ids(out_dir: str | Path = "runs/hard_neg", rounds: set[int] | None = None) -> set[str]:
+    """Mined ids from every round, or only `rounds` (the build passes the rounds that have mirrors, so a
+    round that was mined but never mirrored can't add human-only rows to train)."""
     ids: set[str] = set()
     for p in sorted(Path(out_dir).glob("round*_ids.csv")):
+        if rounds is not None and int(p.stem[len("round"):-len("_ids")]) not in rounds:
+            continue
         ids |= set(pd.read_csv(p)["id"])
     return ids
 

@@ -55,21 +55,32 @@ def polished_rows(polished: pd.DataFrame, human: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_table(human: pd.DataFrame, mirrors: pd.DataFrame, families: list[str],
-                hard_negative_ids: set[str] | None = None, polished_train: pd.DataFrame | None = None) -> pd.DataFrame:
+                hard_negative_ids: set[str] | None = None, polished_train: pd.DataFrame | None = None,
+                recent: pd.DataFrame | None = None) -> pd.DataFrame:
     """train/val/test/heldout_repo rows from the core set; mined pool items (and their mirrors) join `train`.
-    Optional AI-polished train-split human texts join `train` as human."""
+    Optional AI-polished train-split human texts join `train` as human.
+    Optional `recent` items (round 2, telltale/data/recent.py) join train/val/recent_test with their mirrors."""
     h = human.copy()
+    recent_ids: set[str] = set()
+    if recent is not None and len(recent):
+        recent_ids = set(recent["id"])
+        if recent_ids & set(h["id"]):
+            raise AssertionError("recent items overlap the pre-2022 human set")
+        h = pd.concat([h, recent[[c for c in h.columns if c in recent.columns]]], ignore_index=True)
     hn = set(hard_negative_ids or ())
     if hn:
         mined = h["id"].isin(hn) & (h["split"] == "pool")
         h.loc[mined, "split"] = "train"
-    keep = ["train", "val", "test", "heldout_repo"]
+    keep = ["train", "val", "test", "heldout_repo", "recent_test"]
     hr = human_rows(h, keep)
     mr = mirror_rows(mirrors, h, families)
     mr = mr[mr["split"].isin(keep)]
     if hn:
         hr.loc[hr["source_id"].isin(hn), "origin"] = "hard_negative"
         mr.loc[mr["source_id"].isin(hn), "origin"] = "hard_negative_mirror"
+    if recent_ids:
+        hr.loc[hr["source_id"].isin(recent_ids), "origin"] = "recent_human"
+        mr.loc[mr["source_id"].isin(recent_ids), "origin"] = "recent_mirror"
     parts = [hr, mr]
     if polished_train is not None and len(polished_train):
         parts.append(polished_rows(polished_train, h))
@@ -79,7 +90,7 @@ def build_table(human: pd.DataFrame, mirrors: pd.DataFrame, families: list[str],
 def guard_no_test_leak(table: pd.DataFrame) -> None:
     """Spec rule: never train on any test set."""
     train_src = set(table.loc[table["split"] == "train", "source_id"])
-    for s in ("val", "test", "heldout_repo", "polish"):
+    for s in ("val", "test", "heldout_repo", "polish", "recent_test"):
         leak = train_src & set(table.loc[table["split"] == s, "source_id"])
         if leak:
             raise AssertionError(f"{len(leak)} source items appear in both train and {s}")
