@@ -137,3 +137,35 @@ importable and pip-installable. `action/`, `space/`, `configs/` sit at the top l
   bar, growing T6, retraining. The Action comment still shows the closest-family hint; hiding it is a separate
   change.
 
+
+## 2026-11-30: T8 time-confound test, pass bar (written before any T8 scoring code)
+
+**Question.** Every human training item is from before 2022 and every machine item is from 2026. Did the model
+learn "old GitHub style vs new GitHub style" instead of "human vs machine"? T8 scores recent text that is almost
+certainly human and counts how much of it gets flagged.
+
+**Sample (fixed now, not tuned after seeing scores).**
+- GitHub issues and PRs created 2025-01-01 to 2026-11-30 in the training repos: golang/go, python/cpython,
+  rust-lang/rust, swiftlang/swift, mdn/content. (vuejs/core is the T4 held-out repo, so it is left out.)
+- Author is a long-time maintainer: `author_association` is OWNER, MEMBER or COLLABORATOR, and the GitHub account
+  was created before 2022-01-01.
+- No bot logins (the `bot_patterns` in configs/data.yaml). Any item whose body carries an agent footer or AI
+  co-author line (the T6 signature list: "Generated with Claude Code", Codex task links, Copilot/Devin text,
+  `Co-authored-by:`) is **dropped**, not stripped.
+- Same 50-word floor as the Action, counted on the composed title + body after the shared normalizer.
+- At most 10 items per author and 120 per repo, so a few prolific maintainers don't dominate.
+
+**Metric.** False-positive rate at the shipped threshold (read from the Hub repo's `telltale_config.json`,
+0.0030 for round 1), with a Wilson 95% interval.
+
+**Pass bar.**
+- **Pass:** at least 300 items and FPR **<= 3.0%** (point estimate) on the raw table.
+- **Inconclusive:** fewer than 300 items. Collect more (more search pages) before anyone reads the scores.
+- **Fail:** FPR > 3.0%. Fallback: add 2023-26 human text from projects with no-AI policies (Servo, Gentoo, Asahi
+  Linux and others) to the human class, retrain, and re-run T1-T8. That retrain is a separate later step.
+
+**Score first, read after.** The raw table, scored before anyone reads the items, is the headline and alone decides
+pass or fail. If reading later shows some flagged items were plausibly AI-assisted, they are listed in a separate
+"after reading" table that cannot flip the verdict. Breakdowns by repo, kind, year and length are diagnostics.
+
+For reference: T1 (pre-2022 human, same repos) is 0.60%; T6 human-by-policy is 2 of 15 (13%).
