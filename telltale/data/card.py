@@ -34,6 +34,9 @@ Training data for **Telltale**, a detector for fully machine-written GitHub PR a
   model family then wrote a new PR/issue on that topic (persona A: a person who asked a chatbot; persona B: an
   autonomous coding agent). Each row records `family, model, provider, persona, temperature, token counts, cost`.
   Mirrors inherit their source item's `split`.
+- Round 2 adds `raw/data/recent.parquet`: 2024-26 issues and PRs from projects whose policy forbids
+  AI-generated contributions (Servo, Gentoo, Asahi Linux, Godot), each created after its project's policy date.
+  Splits `train/val/recent_test`; each item gets one mirror (`raw/mirrors/recent.jsonl`).
 - `polished`: held-out human items run through "Fix grammar and spelling only. Change nothing else."
   Used only for evaluation (Telltale must NOT flag these).
 
@@ -76,7 +79,8 @@ def push_dataset(repo_id: str, private: bool = True, runs: str | Path = "runs") 
     # raw pipeline artifacts, so a Kaggle notebook can rebuild runs/ exactly
     import shutil
     raw = stage / "raw"
-    for rel in ["data/human.parquet", "data/counts.md", "data/t6_candidates.csv", "table.parquet"]:
+    for rel in ["data/human.parquet", "data/counts.md", "data/t6_candidates.csv", "table.parquet",
+                "data/recent.parquet", "data/recent_counts.md"]:
         if (runs / rel).exists():
             (raw / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(runs / rel, raw / rel)

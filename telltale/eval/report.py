@@ -139,6 +139,13 @@ def evaluate(scorer, table: pd.DataFrame, families: list[str], polished: pd.Data
                                  "recall": tp / (tp + fn) if tp + fn else float("nan"),
                                  "n": len(s6), "n_slop": int(s6["label"].sum())}
 
+    rt = table[table["split"] == "recent_test"]
+    if len(rt):
+        sr = score_table(scorer, rt[(rt["label"] == 0) | rt["family_name"].isin(families)], threshold)
+        rr = rates(sr)
+        res["sets"]["T1r"] = {"fpr": rr["fpr"], "n": rr["n_human"]}
+        res["sets"]["T2r"] = {"tpr": rr["tpr"], "n": rr["n_machine"]}
+
     val = table[table["split"] == "val"]
     if len(val) and val["label"].nunique() == 2:
         res["operating_points"] = operating_points(score_table(scorer, val), t12, s3, s5)
@@ -174,6 +181,8 @@ def to_markdown(res: dict, title: str = "Telltale evaluation", latency: dict | N
     if "T2" in s: row("T2", "held-out mirrors, seen families: TPR", _pct(s["T2"]["tpr"]), s["T2"]["n"])
     if "T3" in s: row("T3", f"unseen family ({', '.join(s['T3']['families'])}): TPR", _pct(s["T3"]["tpr"]), s["T3"]["n"])
     if "T4" in s: row("T4", "unseen repo (vuejs/core): FPR / TPR", f"{_pct(s['T4']['fpr'])} / {_pct(s['T4']['tpr'])}", s["T4"]["n"])
+    if "T1r" in s: row("T1r", "recent human, no-AI-policy projects: FPR", _pct(s["T1r"]["fpr"]), s["T1r"]["n"])
+    if "T2r" in s: row("T2r", "mirrors of recent human items: TPR", _pct(s["T2r"]["tpr"]), s["T2r"]["n"])
     if "T5" in s: row("T5", "AI-polished human: flagged", _pct(s["T5"]["flag_rate"]), s["T5"]["n"])
     if "T6" in s: row("T6", "real-world, hand-checked: precision / recall",
                       f"{_pct(s['T6']['precision'])} / {_pct(s['T6']['recall'])}", s["T6"]["n"])

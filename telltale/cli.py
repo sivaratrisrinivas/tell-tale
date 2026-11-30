@@ -13,6 +13,7 @@ MIRRORS_HELD = RUNS / "mirrors" / "heldout.jsonl"
 MIRRORS_PILOT = RUNS / "mirrors" / "pilot.jsonl"
 POLISHED = RUNS / "mirrors" / "polished.jsonl"
 POLISHED_TRAIN = RUNS / "mirrors" / "polished_train.jsonl"
+MIRRORS_RECENT = RUNS / "mirrors" / "recent.jsonl"
 TABLE = RUNS / "table.parquet"
 
 
@@ -195,6 +196,34 @@ def cmd_hardneg_mirrors(a):
     print(f"ledger total ${g.client.ledger.spent:.4f}")
 
 
+def cmd_recent(a):
+    from .data.recent import collect, counts
+
+    df = collect(a.config)
+    print(counts(df))
+    print(f"{len(df)} recent human items -> runs/data/recent.parquet. Next: telltale mirrors recent --dry-run")
+
+
+def cmd_recent_mirrors(a):
+    from .config import load_models, load_yaml, training_families
+    from .data.recent import load_recent
+    from .mirrors.generate import MirrorGenerator, assign_families, estimate_cost
+
+    recent = load_recent()
+    if recent is None:
+        raise SystemExit("runs/data/recent.parquet is missing: run `telltale data recent` first.")
+    models = load_models()
+    fams = [f for f in training_families(models) if models[f].quota is None]
+    assign = assign_families(recent["id"].tolist(), fams, {}, seed=200)
+    est = estimate_cost(assign, models, load_yaml("budget.yaml"), unit_costs=_pilot_units())
+    print(f"{len(assign)} recent items -> one mirror each across {len(fams)} families; estimate ${est['total']:.2f}")
+    if a.dry_run:
+        return
+    g = MirrorGenerator.from_configs()
+    g.run(recent, assign, MIRRORS_RECENT)
+    print(f"ledger total ${g.client.ledger.spent:.4f}")
+
+
 # -- dataset ----------------------------------------------------------------------------
 def cmd_build(a):
     import pandas as pd
@@ -202,17 +231,32 @@ def cmd_build(a):
     from .train.dataset import build_table, guard_no_test_leak, load_mirrors
     from .train.hard_negatives import all_mined_ids
 
+    from .data.recent import load_recent
+
     human = _load_human()
-    mirrors = load_mirrors([MIRRORS_V0, MIRRORS_HELD, *_hn_mirror_paths()])
-    hn = all_mined_ids(RUNS / "hard_neg") if a.with_hard_negatives else set()
+    recent = None
+    if a.with_recent:
+        recent = load_recent()
+        if recent is None or not MIRRORS_RECENT.exists():
+            raise SystemExit("--with-recent needs runs/data/recent.parquet and runs/mirrors/recent.jsonl "
+                             "(`telltale data recent`, then `telltale mirrors recent`).")
+    hn_paths = _hn_mirror_paths()
+    mirrors = load_mirrors([MIRRORS_V0, MIRRORS_HELD, *hn_paths, *([MIRRORS_RECENT] if a.with_recent else [])])
+    rounds = {int(p.stem[len("hardneg_round"):]) for p in hn_paths}
+    hn = all_mined_ids(RUNS / "hard_neg", rounds=rounds) if a.with_hard_negatives else set()
     pol = pd.read_json(POLISHED_TRAIN, lines=True) if POLISHED_TRAIN.exists() and not a.no_polished else None
-    table = build_table(human, mirrors, _families(), hn, pol)
+    table = build_table(human, mirrors, _families(), hn, pol, recent)
     guard_no_test_leak(table)
     table.to_parquet(TABLE, index=False)
     print(table.groupby(["split", "label"]).size().unstack(fill_value=0).to_markdown())
-    extra = table[table["origin"].isin(["hard_negative", "hard_negative_mirror", "polished_human"])]
+    extra = table[table["origin"].isin(["hard_negative", "hard_negative_mirror", "polished_human", "recent_human",
+                                        "recent_mirror"])]
     if len(extra):
-        print("\nadded to train:", extra["origin"].value_counts().to_dict())
+        tr = extra[extra["split"] == "train"]
+        print("\nadded to train:", tr["origin"].value_counts().to_dict())
+        rest = extra[extra["split"] != "train"]
+        if len(rest):
+            print("recent items outside train:", rest.groupby(["split", "origin"]).size().to_dict())
 
 
 def cmd_pull(a):
@@ -291,6 +335,15 @@ def cmd_t6(a):
     print(f"Wrote {p} and {p.parent / 't6_scored.csv'}")
 
 
+def cmd_t8(a):
+    from .eval.t8 import run
+
+    p = run(a.model, a.model_repo, a.out, since=a.since, until=a.until, pages=a.pages, seed=a.seed,
+            from_csv=a.from_csv)
+    print(p.read_text())
+    print(f"Wrote {p} and {p.parent / 't8_scored.csv'}")
+
+
 # -- M8 ---------------------------------------------------------------------------------
 def cmd_export(a):
     import pandas as pd
@@ -366,7 +419,10 @@ def main(argv=None):
     d = sub.add_parser("data").add_subparsers(dest="sub", required=True)
     s = d.add_parser("extract", help="M1"); s.add_argument("--local-dir"); s.add_argument("--limit-per-repo", type=int); s.set_defaults(f=cmd_extract)
     s = d.add_parser("realworld", help="T6 candidates"); s.add_argument("--local-dir"); s.add_argument("--since", default="2025-01-01"); s.set_defaults(f=cmd_realworld)
-    s = d.add_parser("build", help="assemble the labeled table"); s.add_argument("--with-hard-negatives", action="store_true"); s.add_argument("--no-polished", action="store_true", help="leave out polished_train.jsonl"); s.set_defaults(f=cmd_build)
+    s = d.add_parser("build", help="assemble the labeled table"); s.add_argument("--with-hard-negatives", action="store_true"); s.add_argument("--no-polished", action="store_true", help="leave out polished_train.jsonl")
+    s.add_argument("--with-recent", action="store_true", help="round 2: add recent human items + their mirrors"); s.set_defaults(f=cmd_build)
+    s = d.add_parser("recent", help="round 2: collect 2024-26 human text from no-AI-policy projects (GitHub search)")
+    s.add_argument("--config", default="recent.yaml"); s.set_defaults(f=cmd_recent)
     s = d.add_parser("pull", help="download mined ids + reports the notebook pushed"); s.add_argument("repo_id"); s.set_defaults(f=cmd_pull)
     s = d.add_parser("push", help="push dataset to the Hub (private by default)"); s.add_argument("repo_id"); s.add_argument("--public", action="store_true"); s.set_defaults(f=cmd_push_dataset)
 
@@ -376,6 +432,8 @@ def main(argv=None):
     s = m.add_parser("pilot", help="M2"); s.add_argument("--n", type=int, default=200); s.add_argument("--resume", action="store_true", help="continue the current pilot file instead of starting fresh"); s.set_defaults(f=cmd_pilot)
     s = m.add_parser("v0", help="M3"); s.set_defaults(f=cmd_v0)
     s = m.add_parser("polish", help="T5 set, or --train N polished train texts (labeled human)"); s.add_argument("--train", type=int, default=0); s.set_defaults(f=cmd_polish)
+    s = m.add_parser("recent", help="round 2: one mirror per recent human item")
+    s.add_argument("--dry-run", action="store_true", help="print the count and cost estimate, spend nothing"); s.set_defaults(f=cmd_recent_mirrors)
     s = m.add_parser("hardneg", help="M6 mirrors for a mined round"); s.add_argument("--round", type=int, required=True); s.set_defaults(f=cmd_hardneg_mirrors)
 
     s = sub.add_parser("train", help="M4/M6")
@@ -396,6 +454,15 @@ def main(argv=None):
     s.add_argument("--since", default="2025-01-01"); s.add_argument("--seed", type=int, default=0)
     s.add_argument("--from-csv", help="re-score this CSV instead of collecting (keeps verdict edits)")
     s.set_defaults(f=cmd_t6)
+
+    s = sub.add_parser("t8", help="T8 time-confound test: score 2025-26 text by long-time maintainers")
+    s.add_argument("--model", help="local ONNX folder; default downloads --model-repo")
+    s.add_argument("--model-repo", default="Srini410/telltale"); s.add_argument("--out", default="runs/t8")
+    s.add_argument("--since", default="2025-01-01"); s.add_argument("--until", default="2026-11-30")
+    s.add_argument("--pages", type=int, default=3, help="search pages (100 hits each) per repo, quarter and kind")
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--from-csv", help="score this CSV instead of collecting (e.g. runs/t8/t8_collected.csv)")
+    s.set_defaults(f=cmd_t8)
 
     s = sub.add_parser("export", help="M8"); s.add_argument("--model", required=True); s.add_argument("--out", default="runs/onnx")
     s.add_argument("--table", default=str(TABLE)); s.add_argument("--precision", choices=["auto", "int8", "fp32"], default="auto")

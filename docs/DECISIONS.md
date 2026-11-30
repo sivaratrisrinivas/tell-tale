@@ -137,3 +137,71 @@ importable and pip-installable. `action/`, `space/`, `configs/` sit at the top l
   bar, growing T6, retraining. The Action comment still shows the closest-family hint; hiding it is a separate
   change.
 
+
+## 2026-11-30: T8 time-confound test, pass bar (written before any T8 scoring code)
+
+**Question.** Every human training item is from before 2022 and every machine item is from 2026. Did the model
+learn "old GitHub style vs new GitHub style" instead of "human vs machine"? T8 scores recent text that is almost
+certainly human and counts how much of it gets flagged.
+
+**Sample (fixed now, not tuned after seeing scores).**
+- GitHub issues and PRs created 2025-01-01 to 2026-11-30 in the training repos: golang/go, python/cpython,
+  rust-lang/rust, swiftlang/swift, mdn/content. (vuejs/core is the T4 held-out repo, so it is left out.)
+- Author is a long-time maintainer: `author_association` is OWNER, MEMBER or COLLABORATOR, and the GitHub account
+  was created before 2022-01-01.
+- No bot logins (the `bot_patterns` in configs/data.yaml). Any item whose body carries an agent footer or AI
+  co-author line (the T6 signature list: "Generated with Claude Code", Codex task links, Copilot/Devin text,
+  `Co-authored-by:`) is **dropped**, not stripped.
+- Same 50-word floor as the Action, counted on the composed title + body after the shared normalizer.
+- At most 10 items per author and 120 per repo, so a few prolific maintainers don't dominate.
+
+**Metric.** False-positive rate at the shipped threshold (read from the Hub repo's `telltale_config.json`,
+0.0030 for round 1), with a Wilson 95% interval.
+
+**Pass bar.**
+- **Pass:** at least 300 items and FPR **<= 3.0%** (point estimate) on the raw table.
+- **Inconclusive:** fewer than 300 items. Collect more (more search pages) before anyone reads the scores.
+- **Fail:** FPR > 3.0%. Fallback: add 2023-26 human text from projects with no-AI policies (Servo, Gentoo, Asahi
+  Linux and others) to the human class, retrain, and re-run T1-T8. That retrain is a separate later step.
+
+**Score first, read after.** The raw table, scored before anyone reads the items, is the headline and alone decides
+pass or fail. If reading later shows some flagged items were plausibly AI-assisted, they are listed in a separate
+"after reading" table that cannot flip the verdict. Breakdowns by repo, kind, year and length are diagnostics.
+
+For reference: T1 (pre-2022 human, same repos) is 0.60%; T6 human-by-policy is 2 of 15 (13%).
+
+## 2026-11-30: T8 result: FAIL
+
+`telltale t8` ran on the owner's machine: **50 of 580 flagged, FPR 8.62% (95% CI 6.60-11.19%)**, against the bar of
+n >= 300 and FPR <= 3.0% written above. The bar is not moved. Raw report: docs/t8/.
+
+Read after scoring (not part of the verdict): 2025 items 2.09% (6 of 287), 2026 items 15.02% (44 of 293). At least
+one flagged item states it was drafted by Claude Code, so part of the 2026 rate may be real AI assistance; T8
+can't separate that from style drift, and the raw table stands.
+
+The fallback (recent human text from no-AI-policy projects, retrain, re-run T1-T8) is proposed in docs/t8/README.md
+and is **not started**; it waits for the owner's OK.
+
+## 2026-11-30: round 2 plan and what counts as success (written before any round 2 run)
+
+The owner approved the T8 fallback. Round 2 adds recent human text; details and commands in ROUND2_GUIDE.md.
+
+- **Sources** (configs/recent.yaml): Servo since 2024-06-27 (servo/servo#32287 merged), Gentoo since 2024-04-14
+  (Council vote), Asahi Linux 2025+ (its policy page gives no date, so the same conservative window as T6), Godot since
+  2026-06-30 (2026 contribution policy: no AI-generated text in human-to-human communication). Only items created
+  after each policy. Other projects with bans but no verified start date are listed in the config, not used.
+- **Same rules as the human set:** bots out, body >= 30 words, same normalizer, MinHash dedupe; plus agent footers
+  dropped, at most 1,500 per repo and 100 per author.
+- **Mirrors for every recent item** (training families, no quota'd ones), so project identity can't stand in for
+  "human". Splits 80/10/10 train / val / `recent_test` (reported as T1r and T2r). T1-T5 keep their old test sets.
+- **No new hard-negative round.** Round 2 changes one thing, so its effect on T8 can be read directly. Hard-negative
+  rounds that were mined but never mirrored are no longer pulled into train by `data build` (round 2's mined ids
+  existed from the round 1 notebook and would have added 3,000 human rows with no mirrors).
+- **Leaks:** T8 repos, training repos and the T4 repo can't be sources; T6 ids and the owner's T8 ids are excluded.
+  T6's human side comes from Servo, Gentoo and Asahi, which are now training projects, so after round 2 **T6's
+  human FPR is no longer an out-of-distribution number** and is reported with that caveat.
+- **Round 2 replaces round 1 only if** T8 on the same 580 items is <= 3.0% (the bar above, unchanged) **and** T1
+  <= 1%, T2 >= 90%, T3 >= 80%, T4 within target and T5 <= 5% (the v1 targets). T1r, T2r, T6 and T7 are reported.
+  Until then the Action keeps round 1 (`Srini410/telltale`); round 2 goes to `Srini410/telltale-r2`.
+- **If T8 still fails:** check whether the 2026 flags concentrate on posts that look AI-assisted (hand-labelled
+  subset) before any further retraining.

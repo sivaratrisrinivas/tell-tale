@@ -239,7 +239,7 @@ def run(model_dir: str | None, model_repo: str, out_dir: str = "runs/t6", since:
     if model_dir is None:
         from huggingface_hub import snapshot_download
 
-        model_dir = str(Path(snapshot_download(model_repo, allow_patterns=["onnx/*"], local_dir="runs/shipped")) / "onnx")
+        model_dir = str(Path(snapshot_download(model_repo, allow_patterns=["onnx/*"], local_dir=f"runs/shipped/{model_repo.replace('/', '__')}")) / "onnx")
     scorer = OnnxScorer(model_dir)
     if from_csv:  # re-score a hand-checked CSV (keeps your verdict edits)
         df = pd.read_csv(from_csv, keep_default_na=False)

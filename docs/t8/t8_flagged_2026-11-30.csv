@@ -1,0 +1,51 @@
+id,repo,kind,author,n_words,p_machine,flagged,url,title
+python/cpython#158521,python/cpython,pr,pablogsal,85,1.0,True,https://github.com/python/cpython/pull/158521,gh-158140: Resolve lazily imported sibling submodules independently
+swiftlang/swift#92536,swiftlang/swift,pr,compnerd,63,1.0,True,https://github.com/swiftlang/swift/pull/92536,test: handle simulator exit status in copying cast test
+swiftlang/swift#89898,swiftlang/swift,issue,tosh7,545,0.9998,True,https://github.com/swiftlang/swift/issues/89898,`package(set)` can mean both a function call and an access modifier
+golang/go#78292,golang/go,issue,nicholashusin,235,0.9985,True,https://github.com/golang/go/issues/78292,x/net/quic: remote panic via short dstConnID in retry token validation
+swiftlang/swift#92585,swiftlang/swift,pr,kateinoigakukun,57,0.9851,True,https://github.com/swiftlang/swift/pull/92585,[update-checkout] Update WasmKit to 0.4.1
+python/cpython#152548,python/cpython,issue,serhiy-storchaka,290,0.9849,True,https://github.com/python/cpython/issues/152548,Add a decorator to run a test in an isolated subprocess
+python/cpython#151475,python/cpython,issue,devdanzin,727,0.9768,True,https://github.com/python/cpython/issues/151475,`faulthandler`: data races in `enable()`/`disable()` and `dump_traceback_later()` under free threading
+golang/go#80117,golang/go,issue,dsnet,54,0.9539,True,https://github.com/golang/go/issues/80117,encoding/json/jsontext: Decoder.Reset and Encoder.Reset should allow nil
+swiftlang/swift#86944,swiftlang/swift,issue,AnthonyLatsis,128,0.9493,True,https://github.com/swiftlang/swift/issues/86944,Undesired isolation inference for implementations of implicitly `nonisolated(nonsending)` requirements
+golang/go#81844,golang/go,issue,mauri870,253,0.7838,True,https://github.com/golang/go/issues/81844,cmd/compile: GOEXPERIMENT=simd rejects blank identifier parameters in functions that call simd
+python/cpython#147942,python/cpython,issue,cocolato,421,0.7113,True,https://github.com/python/cpython/issues/147942,JIT: Introducing a fitness/exit quality control mechanism for the trace frontend
+python/cpython#152638,python/cpython,issue,serhiy-storchaka,168,0.69,True,https://github.com/python/cpython/issues/152638,Deprecate tkinter.filedialog.askopenfiles()
+python/cpython#146205,python/cpython,issue,aisk,87,0.6521,True,https://github.com/python/cpython/issues/146205,selectmodule.c: errno < 0 comparison is always false
+mdn/content#46458,mdn/content,pr,caugner,148,0.6216,True,https://github.com/mdn/content/pull/46458,Move SVG attribute usage notes after examples
+mdn/content#44274,mdn/content,pr,Rob--W,82,0.3974,True,https://github.com/mdn/content/pull/44274,Add relnote for adoptedStyleSheets in content scripts (bug 1751346)
+python/cpython#158288,python/cpython,issue,serhiy-storchaka,111,0.3251,True,https://github.com/python/cpython/issues/158288,Use after free in getpath_isxfile() on Windows
+swiftlang/swift#93414,swiftlang/swift,issue,hassila,567,0.2353,True,https://github.com/swiftlang/swift/issues/93414,Lifetime dependence is lost when an address-only ~Escapable value is stored into an Optional
+swiftlang/swift#92468,swiftlang/swift,pr,rintaro,139,0.2213,True,https://github.com/swiftlang/swift/pull/92468,[DO NOT MERGE] Print passing test output for Test-SourceKitLSP
+swiftlang/swift#93915,swiftlang/swift,issue,hassila,1236,0.2173,True,https://github.com/swiftlang/swift/issues/93915,"Generic code copies a `Span` element before calling a protocol requirement on it, unless the type parameter is `~Copyable`"
+python/cpython#152705,python/cpython,pr,serhiy-storchaka,176,0.2098,True,https://github.com/python/cpython/pull/152705,gh-152502: Detect the curses mouse interface and is_* methods portably
+swiftlang/swift#85348,swiftlang/swift,issue,etcwilde,102,0.1694,True,https://github.com/swiftlang/swift/issues/85348,"FreeBSD: ld-elf.so.1: Shared object ""libxml2.so.2"" not found, required by ""lldb"""
+python/cpython#146245,python/cpython,issue,aisk,123,0.1625,True,https://github.com/python/cpython/issues/146245,socketmodule.c: Reference and buffer leaks via audit hook failures
+python/cpython#158323,python/cpython,pr,serhiy-storchaka,63,0.1596,True,https://github.com/python/cpython/pull/158323,gh-158320: Reject optional groups with a var-positional parameter in Argument Clinic
+swiftlang/swift#89207,swiftlang/swift,issue,YOCKOW,142,0.1558,True,https://github.com/swiftlang/swift/issues/89207,Compiler failed to produce diagnostic that should indicate `T.SubSequence` is not `Substring`.
+python/cpython#158191,python/cpython,pr,pablogsal,50,0.1441,True,https://github.com/python/cpython/pull/158191,[3.13] gh-151464: exclude '<>' token from tokenize output (GH-154854)
+python/cpython#162764,python/cpython,issue,nascheme,816,0.0951,True,https://github.com/python/cpython/issues/162764,STW waits when a thread detaches without suspending
+swiftlang/swift#92681,swiftlang/swift,issue,FranzBusch,353,0.0701,True,https://github.com/swiftlang/swift/issues/92681,`withDeadline` timer can cancel an already popped cancellation scope (use-after-free)
+swiftlang/swift#92609,swiftlang/swift,pr,compnerd,312,0.0657,True,https://github.com/swiftlang/swift/pull/92609,SIL: preserve ownership across `unconditional_checked_cast` for COM
+golang/go#79991,golang/go,pr,mauri870,108,0.0504,True,https://github.com/golang/go/pull/79991,cmd/compile: add align128 compiler marker for 128-bit struct alignment
+swiftlang/swift#90861,swiftlang/swift,issue,compnerd,58,0.0371,True,https://github.com/swiftlang/swift/issues/90861,Windows 6.4 toolchain is unusable
+golang/go#72829,golang/go,issue,dominikh,93,0.0337,True,https://github.com/golang/go/issues/72829,x/tools/gopls/internal/analysis/modernize: minmax changes semantics of floating point comparisons involving NaN
+mdn/content#45946,mdn/content,issue,JuanVqz,430,0.0293,True,https://github.com/mdn/content/issues/45946,Event reference table: 17 anchor links point to sections that no longer exist
+python/cpython#146324,python/cpython,pr,cocolato,77,0.0261,True,https://github.com/python/cpython/pull/146324,gh-143820: Fix assertion failure that occurred when inserting `ENTER_EXECUTOR` after `BINARY_OP_INPLACE_ADD_UNICODE`
+rust-lang/rust#162320,rust-lang/rust,issue,reddevilmidzy,70,0.0255,True,https://github.com/rust-lang/rust/issues/162320,E0747 docs miss type/const mismatch case
+swiftlang/swift#91000,swiftlang/swift,issue,compnerd,202,0.0246,True,https://github.com/swiftlang/swift/issues/91000,"warning: reference to type 'wchar_t' broken by a context change; 'wchar_t' was expected to be in '_Builtin_stddef', but now a candidate is found only in 'SwiftShims'"
+python/cpython#146308,python/cpython,issue,pablogsal,56,0.024,True,https://github.com/python/cpython/issues/146308,Fix error handling issues in _remote_debugging module
+mdn/content#45580,mdn/content,pr,caugner,283,0.0085,True,https://github.com/mdn/content/pull/45580,ci(pr-review-companion): run independent steps in parallel
+swiftlang/swift#94486,swiftlang/swift,pr,allevato,68,0.0063,True,https://github.com/swiftlang/swift/pull/94486,[FrontendTool][Test] Verify zero macro requests in `-emit-imported-modules` stats.
+swiftlang/swift#89141,swiftlang/swift,issue,FranzBusch,126,0.0054,True,https://github.com/swiftlang/swift/issues/89141,Incorrect RegionIsolation error when returning inferred Sendable type from Mutex.withLock
+golang/go#80119,golang/go,issue,thatnealpatel,72,0.005,True,https://github.com/golang/go/issues/80119,x/crypto/acme/autocert: data race on certState.locked
+rust-lang/rust#138883,rust-lang/rust,pr,TaKO8Ki,50,0.0048,True,https://github.com/rust-lang/rust/pull/138883,Rollup of 4 pull requests
+python/cpython#162541,python/cpython,pr,pablogsal,87,0.0047,True,https://github.com/python/cpython/pull/162541,gh-162407: Clarify the consistency requirement for tp_traverse
+swiftlang/swift#93746,swiftlang/swift,issue,natecook1000,328,0.0047,True,https://github.com/swiftlang/swift/issues/93746,Crash when using property of partially initialized ~Copyable type
+swiftlang/swift#79047,swiftlang/swift,issue,rintaro,127,0.0047,True,https://github.com/swiftlang/swift/issues/79047,Trailing closures are wrongly accepted for enum-case-patterns
+python/cpython#139158,python/cpython,pr,ZeroIntensity,71,0.0046,True,https://github.com/python/cpython/pull/139158,gh-126016: Remove bad assertion in `PyThreadState_Clear`
+swiftlang/swift#94514,swiftlang/swift,pr,rintaro,53,0.004,True,https://github.com/swiftlang/swift/pull/94514,[SILOptimizer] Include swift/AST/Expr.h in VariableNameUtils.cpp
+swiftlang/swift#80276,swiftlang/swift,pr,etcwilde,54,0.0037,True,https://github.com/swiftlang/swift/pull/80276,[build-script] Build CMake before Ninja
+python/cpython#152717,python/cpython,pr,vstinner,72,0.0036,True,https://github.com/python/cpython/pull/152717,gh-152785: Upgrade Ubuntu from 24.04 to 26.04 in GitHub Actions
+swiftlang/swift#88187,swiftlang/swift,pr,shahmishal,113,0.0035,True,https://github.com/swiftlang/swift/pull/88187,Update the pull request template and require release managers on main branch until May 4th
+golang/go#78313,golang/go,issue,jake-ciolek,86,0.0031,True,https://github.com/golang/go/issues/78313,cmd/compile: internal compiler error: 'init': unhandled expr CONVIFACE
