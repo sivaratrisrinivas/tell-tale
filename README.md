@@ -120,7 +120,7 @@ pip install -e ".[dev]"
 pytest -q   # offline: unit tests + an end-to-end CPU run with a fake LLM, no spend
 ```
 
-Total spend: **$TODO** of an $18 hard cap (fill in from `telltale ledger`). Training ran on a free Kaggle T4.
+Total spend: **$7.64** of an $18 hard cap. Training ran on a free Kaggle T4.
 The full milestone-by-milestone pipeline, step guides and code layout are in [REPRODUCE.md](REPRODUCE.md).
 Design choices are logged in [docs/DECISIONS.md](docs/DECISIONS.md).
 
