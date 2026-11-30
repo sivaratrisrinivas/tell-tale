@@ -7,11 +7,54 @@ requests and issues whose written description looks **fully machine-written**, l
 It is trained the Pangram way: real pre-2022 GitHub text (human by construction) is paired with LLM-written
 "mirrors" on the same topic from 10 model families, then the model is retrained on its own false positives.
 
+## How it works
+
+```mermaid
+flowchart TD
+    subgraph data["Data"]
+        H["Human text: GitHub issues and PRs<br/>created before 2022, bots filtered"]
+        D["MinHash dedupe + splits<br/>vuejs/core held out as unseen repo"]
+        T["Topic of each item<br/>(gpt-oss-20b)"]
+        M["AI mirrors on the same topic<br/>from 10 open model families<br/>(Mistral held out as unseen family)"]
+        H --> D --> T --> M
+    end
+
+    subgraph train["Training"]
+        B["ModernBERT-base, two heads<br/>A: human or machine<br/>B: closest model family"]
+        P["Score a 100K pool of human text"]
+        N["Mirror its top false positives<br/>(hard negatives)"]
+        C["Calibrate: temperature scaling,<br/>threshold for 0.75% FPR on validation"]
+        B --> P --> N -->|"retrain each round"| B
+        B --> C
+    end
+
+    subgraph ship["Ship"]
+        E["Eval T1-T7, export fp32 ONNX"]
+        HF[("Hugging Face model<br/>Srini410/telltale")]
+        E --> HF
+    end
+
+    subgraph action["GitHub Action"]
+        EV["PR or issue opened or edited"]
+        SK{"Bot, maintainer,<br/>or under 50 words?"}
+        SC["Score title + body only<br/>(PR code is never checked out)"]
+        F{"Above threshold?"}
+        L["Add label + one collapsed comment"]
+        OK["No label<br/>(clears an earlier flag)"]
+        X["Skip"]
+        EV --> SK
+        SK -->|yes| X
+        SK -->|no| SC --> F
+        F -->|yes| L
+        F -->|no| OK
+    end
+
+    M --> B
+    C --> E
+    HF --> SC
 ```
-pre-2022 GitHub text ─► topic (gpt-oss-20b) ─► mirrors from 10 families ─► 2-head ModernBERT
-        └─ 100K pool ─► score ─► top-3K false positives ─► mirror them ─► retrain (2-3 rounds)
-                                         └─► eval T1-T7 ─► ONNX ─► Action + Space
-```
+
+The Action only labels and comments. It never closes, locks or blocks anything; a maintainer decides.
 
 ## Layout
 
