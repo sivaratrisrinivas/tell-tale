@@ -6,7 +6,7 @@ inputs:
     description: Token with issues:write and pull-requests:write (the default GITHUB_TOKEN works).
     default: ${{ github.token }}
   model-repo:
-    description: Hugging Face model repo holding onnx/model.int8.onnx (the shipped weights; fp32 despite the name)
+    description: Hugging Face model repo with an onnx/ folder (weights filename is read from onnx/telltale_config.json)
     default: Srini410/telltale
   model-revision:
     description: Model revision (branch, tag or commit) — also the cache key

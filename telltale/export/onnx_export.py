@@ -131,6 +131,7 @@ def export(model_dir: str | Path, out_dir: str | Path, val_texts: list[str] | No
     else:
         report["shipped"] = "int8" if chosen == int8 else "fp32"
     meta["onnx_precision"] = report["shipped"]
+    meta["onnx_file"] = ONNX_FILE  # readers (Action, Space) take the filename from here
     meta["export_report"] = report
     (out / META_FILE).write_text(json.dumps(meta, indent=2, default=float))
     # The scorers always read ONNX_FILE; keep only the shipped weights so the Action downloads one file.
@@ -170,7 +171,7 @@ def latency(onnx_dir: str | Path, n_words: int = 400, runs: int = 5) -> dict:
         t1 = time.perf_counter()
         s.score("Fix parser crash", text)
         times.append(time.perf_counter() - t1)
-    size_mb = (Path(onnx_dir) / ONNX_FILE).stat().st_size / 1e6
+    size_mb = s.onnx_path.stat().st_size / 1e6
     return {"load_s": round(load_s, 3), "score_s_median": round(float(np.median(times)), 3),
             "model_mb": round(size_mb, 1), "n_words": n_words,
             "precision": s.meta.get("onnx_precision", "int8")}

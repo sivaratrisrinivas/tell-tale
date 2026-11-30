@@ -32,7 +32,8 @@ DEFAULTS: dict[str, Any] = {
     "skip_maintainers": True,   # owners/members/collaborators are not scored; set false to test on your own repo
 }
 SKIP_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
-MODEL_FILES = ["model.int8.onnx", "tokenizer.json", "telltale_config.json"]
+CONFIG_FILE = "telltale_config.json"
+LEGACY_ONNX_FILE = "model.int8.onnx"  # round 1 name; used when the config has no "onnx_file" key
 
 
 class GitHub:
@@ -140,22 +141,29 @@ def cleared_body(score, model_repo: str) -> str:
             f"</summary>\n\nModel card: https://huggingface.co/{model_repo}\n</details>")
 
 
+def _download(url: str, p: Path, headers: dict) -> None:
+    if p.exists() and p.stat().st_size > 0:
+        return
+    with requests.get(url, headers=headers, stream=True, timeout=120) as r:
+        r.raise_for_status()
+        tmp = p.with_suffix(".part")
+        with open(tmp, "wb") as fh:
+            for chunk in r.iter_content(1 << 20):
+                fh.write(chunk)
+        tmp.replace(p)
+
+
 def fetch_model(model_repo: str, revision: str, cache_dir: Path, hf_token: str | None) -> Path:
+    """Download config, tokenizer and weights. The weights filename comes from telltale_config.json
+    ("onnx_file"), so the model repo can rename it without a new Action release."""
     d = cache_dir / model_repo.replace("/", "__") / revision
     d.mkdir(parents=True, exist_ok=True)
     headers = {"Authorization": f"Bearer {hf_token}"} if hf_token else {}
-    for f in MODEL_FILES:
-        p = d / f
-        if p.exists() and p.stat().st_size > 0:
-            continue
-        url = f"https://huggingface.co/{model_repo}/resolve/{revision}/onnx/{f}"
-        with requests.get(url, headers=headers, stream=True, timeout=120) as r:
-            r.raise_for_status()
-            tmp = p.with_suffix(".part")
-            with open(tmp, "wb") as fh:
-                for chunk in r.iter_content(1 << 20):
-                    fh.write(chunk)
-            tmp.replace(p)
+    base = f"https://huggingface.co/{model_repo}/resolve/{revision}/onnx"
+    _download(f"{base}/{CONFIG_FILE}", d / CONFIG_FILE, headers)
+    onnx_file = json.loads((d / CONFIG_FILE).read_text()).get("onnx_file") or LEGACY_ONNX_FILE
+    for f in ("tokenizer.json", onnx_file):
+        _download(f"{base}/{f}", d / f, headers)
     return d
 
 

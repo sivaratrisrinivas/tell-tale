@@ -118,3 +118,15 @@ so only do this when you're happy with the model card.
 - Action: `min_words` default 30 → 50 (short human texts had a 4.8% false-positive rate), new
   `skip_maintainers` option for testing, example workflow passes `hf-token`.
 - README, MODEL_CARD, DECISIONS: round 1 results.
+
+## Rename the weights file on the Hub (optional, free, ~1 minute)
+
+Round 1 shipped its fp32 weights as `onnx/model.int8.onnx`. New exports call it `onnx/model.onnx`, and the Action
+reads the name from `onnx/telltale_config.json`, so nothing breaks if you skip this. To rename the shipped file
+(a server-side copy; nothing is downloaded), after `git pull` and `pip install -e .`, with a **write** token:
+```bash
+telltale rename-weights Srini410/telltale
+```
+**Check:** https://huggingface.co/Srini410/telltale/tree/main/onnx lists both `model.onnx` and `model.int8.onnx`.
+Keep the old file while anyone uses Action v0.1.1, which always downloads it. Then tag v0.1.2 the same way as
+Step 3, so new installs read the name from the config.

@@ -100,8 +100,8 @@ Reviewed each Hub `LICENSE` on 26 Nov 2026 (spec rule: drop a model whose terms 
   doesn't forbid training on polished copies of training items. The 500 T5 test items are never trained on.
 - ONNX: int8 quantizes encoder MatMuls only, per channel (heads and embeddings stay fp32). Export compares int8
   with fp32 on validation and ships fp32 if AUROC drops > 0.001 or > 1% of flags change, then refits temperature
-  and threshold on the shipped file. The file keeps the name `model.int8.onnx` either way so the Action and Space
-  don't change; `telltale_config.json` records `onnx_precision`.
+  and threshold on the shipped file. Until 2026-11-30 the file kept the name `model.int8.onnx` either way (now
+  `model.onnx`, see the review follow-ups below); `telltale_config.json` records `onnx_precision`.
 
 ## Action
 
@@ -119,3 +119,21 @@ Reviewed each Hub `LICENSE` on 26 Nov 2026 (spec rule: drop a model whose terms 
 
 The spec's tree (`data/ mirrors/ train/ eval/ export/`) lives under a `telltale/` Python package so it's
 importable and pip-installable. `action/`, `space/`, `configs/` sit at the top level as specified.
+
+## 2026-11-30: review follow-ups
+
+- **README restructured** to lead with the real-world T6 result (23 of 30 caught, 2 of 15 human flagged) instead
+  of the synthetic 99.7%, which comes from the same recipe as training and is an upper bound. Added "Good at,
+  bad at" and "Known limitations" (time confound, small T6, English only, weak family guess). The milestone table,
+  setup and code layout moved to `REPRODUCE.md`. All numbers are copied from MODEL_CARD.md and docs/t6/.
+- **Stale status removed.** The README said T6 had not been run; it ran on 2026-11-29 (docs/t6/).
+- **Weights renamed `model.int8.onnx` -> `model.onnx`.** The old name held fp32 weights and read like a bug.
+  Export now writes `model.onnx` and records `"onnx_file": "model.onnx"` in `telltale_config.json`. The Action
+  downloads the config first and takes the weights name from it; a config without the key means the old name,
+  so the round 1 Hub repo keeps working unchanged. `OnnxScorer` resolves the same way (config key, then
+  `model.onnx`, then `model.int8.onnx`). `telltale rename-weights <repo>` renames on the Hub with a server-side
+  copy (no download) and keeps the old file by default, because Action v0.1.1 and earlier always fetch it.
+- **Not changed here** (need the owner): making the Hub model public, the T8 time-confound test and its pass
+  bar, growing T6, retraining. The Action comment still shows the closest-family hint; hiding it is a separate
+  change.
+
