@@ -291,6 +291,15 @@ def cmd_t6(a):
     print(f"Wrote {p} and {p.parent / 't6_scored.csv'}")
 
 
+def cmd_t8(a):
+    from .eval.t8 import run
+
+    p = run(a.model, a.model_repo, a.out, since=a.since, until=a.until, pages=a.pages, seed=a.seed,
+            from_csv=a.from_csv)
+    print(p.read_text())
+    print(f"Wrote {p} and {p.parent / 't8_scored.csv'}")
+
+
 # -- M8 ---------------------------------------------------------------------------------
 def cmd_export(a):
     import pandas as pd
@@ -396,6 +405,15 @@ def main(argv=None):
     s.add_argument("--since", default="2025-01-01"); s.add_argument("--seed", type=int, default=0)
     s.add_argument("--from-csv", help="re-score this CSV instead of collecting (keeps verdict edits)")
     s.set_defaults(f=cmd_t6)
+
+    s = sub.add_parser("t8", help="T8 time-confound test: score 2025-26 text by long-time maintainers")
+    s.add_argument("--model", help="local ONNX folder; default downloads --model-repo")
+    s.add_argument("--model-repo", default="Srini410/telltale"); s.add_argument("--out", default="runs/t8")
+    s.add_argument("--since", default="2025-01-01"); s.add_argument("--until", default="2026-11-30")
+    s.add_argument("--pages", type=int, default=3, help="search pages (100 hits each) per repo, quarter and kind")
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--from-csv", help="score this CSV instead of collecting (e.g. runs/t8/t8_collected.csv)")
+    s.set_defaults(f=cmd_t8)
 
     s = sub.add_parser("export", help="M8"); s.add_argument("--model", required=True); s.add_argument("--out", default="runs/onnx")
     s.add_argument("--table", default=str(TABLE)); s.add_argument("--precision", choices=["auto", "int8", "fp32"], default="auto")
