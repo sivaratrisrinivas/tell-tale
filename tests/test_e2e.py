@@ -1,5 +1,5 @@
 """End-to-end smoke test on CPU: extract -> mirrors (fake LLM) -> train tiny model -> eval
--> hard-negative round -> ONNX int8 -> Action (mocked GitHub). No network, no spend."""
+-> hard-negative round -> ONNX -> Action (mocked GitHub). No network, no spend."""
 import json
 from pathlib import Path
 
@@ -124,7 +124,7 @@ def test_pipeline(ws, monkeypatch):
     assert rep["shipped"] in ("int8", "fp32") and "int8_vs_fp32" in rep
     meta = json.loads((onnx_dir / "telltale_config.json").read_text())
     assert meta["threshold"] == rep["threshold"] and meta["onnx_precision"] == rep["shipped"]
-    assert sorted(p.name for p in onnx_dir.glob("*.onnx")) == ["model.int8.onnx"]
+    assert sorted(p.name for p in onnx_dir.glob("*.onnx")) == ["model.onnx"] and meta["onnx_file"] == "model.onnx"
     # fp32 export is exact; the shipped file is scored with its own refit threshold
     fp = export(model_dir, ws / "onnx32", mode="fp32")
     texts = table[table["split"] == "test"]["text"].head(20).tolist()
@@ -132,6 +132,17 @@ def test_pipeline(ws, monkeypatch):
     print(fp, par)
     assert par["max_logit_diff"] < 1e-3
     lat = latency(onnx_dir)
+    # round 1 layout on the Hub: weights named model.int8.onnx, config without "onnx_file" -> still loads
+    import shutil
+
+    legacy = ws / "onnx_legacy"
+    shutil.copytree(onnx_dir, legacy)
+    (legacy / "model.onnx").rename(legacy / "model.int8.onnx")
+    lm = json.loads((legacy / "telltale_config.json").read_text())
+    lm.pop("onnx_file")
+    (legacy / "telltale_config.json").write_text(json.dumps(lm))
+    assert OnnxScorer(legacy).onnx_path.name == "model.int8.onnx"
+    assert abs(OnnxScorer(legacy).score("t", texts[0]).p_machine - OnnxScorer(onnx_dir).score("t", texts[0]).p_machine) < 1e-9
     assert lat["load_s"] + lat["score_s_median"] < 30
 
     # Action, mocked GitHub

@@ -12,8 +12,9 @@ tags: [ai-text-detection, github, pull-requests, onnx]
 
 Telltale estimates whether a GitHub pull request or issue **description** was fully machine-written.
 It is a ModernBERT-base encoder with two heads, exported to ONNX (fp32, ~600 MB) for CPU use in a GitHub Action.
-The weights file is named `onnx/model.int8.onnx` for compatibility, but holds fp32 weights: int8 quantization
-dropped validation AUROC from 0.99999 to 0.60, so it was rejected.
+The weights file is `onnx/model.onnx` (named in `onnx/telltale_config.json` as `onnx_file`). Round 1 first
+shipped it as `onnx/model.int8.onnx`, which also holds fp32 weights and is kept for older Action versions: int8
+quantization dropped validation AUROC from 0.99999 to 0.60, so it was rejected.
 
 - `p_machine`: calibrated probability that the title + body were fully machine-written.
 - `closest_family`: which of 10 model families the text most resembles (shown only above the threshold).
@@ -163,7 +164,7 @@ descriptions. They rarely contain code blocks (21% vs 59%). Non-ASCII ratio was 
 
 ```python
 from telltale.inference import OnnxScorer
-s = OnnxScorer("onnx/")              # folder with model.int8.onnx (fp32), tokenizer.json, telltale_config.json
+s = OnnxScorer("onnx/")              # folder with model.onnx (fp32), tokenizer.json, telltale_config.json
 print(s.score("Fix parser crash", "body markdown...").to_dict())
 ```
 

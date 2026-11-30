@@ -2,7 +2,7 @@
 
 Two backends with the same output:
   TorchScorer: a training checkpoint directory
-  OnnxScorer:  an exported ONNX (int8) directory — CPU only, no torch needed
+  OnnxScorer:  an exported ONNX directory — CPU only, no torch needed
 """
 from __future__ import annotations
 
@@ -14,8 +14,22 @@ import numpy as np
 
 from .text import compose, normalize_body, normalize_title
 
-ONNX_FILE = "model.int8.onnx"
+ONNX_FILE = "model.onnx"
+# Round 1 shipped its (fp32) weights as model.int8.onnx. Configs without an "onnx_file" key mean that name.
+LEGACY_ONNX_FILE = "model.int8.onnx"
 META_FILE = "telltale_config.json"
+
+
+def onnx_file_from_meta(meta: dict) -> str:
+    """Weights filename recorded in telltale_config.json; old configs predate the key."""
+    return str(meta.get("onnx_file") or LEGACY_ONNX_FILE)
+
+
+def find_onnx_file(model_dir: str | Path, meta: dict | None = None) -> Path | None:
+    """The ONNX weights in a model folder: the configured name, else model.onnx, else the legacy name."""
+    d = Path(model_dir)
+    names = ([meta["onnx_file"]] if meta and meta.get("onnx_file") else []) + [ONNX_FILE, LEGACY_ONNX_FILE]
+    return next((d / n for n in names if (d / n).exists()), None)
 
 
 @dataclass
@@ -82,7 +96,7 @@ class TorchScorer(_Base):
 
 
 class OnnxScorer(_Base):
-    def __init__(self, model_dir: str | Path, onnx_file: str = ONNX_FILE, threads: int | None = None):
+    def __init__(self, model_dir: str | Path, onnx_file: str | None = None, threads: int | None = None):
         import onnxruntime as ort
         from tokenizers import Tokenizer
 
@@ -91,7 +105,11 @@ class OnnxScorer(_Base):
         so = ort.SessionOptions()
         if threads:
             so.intra_op_num_threads = threads
-        self.sess = ort.InferenceSession(str(d / onnx_file), so, providers=["CPUExecutionProvider"])
+        path = d / onnx_file if onnx_file else find_onnx_file(d, self.meta)
+        if path is None or not path.exists():
+            raise FileNotFoundError(f"no ONNX weights in {d} (looked for {onnx_file or onnx_file_from_meta(self.meta)})")
+        self.onnx_path = path
+        self.sess = ort.InferenceSession(str(path), so, providers=["CPUExecutionProvider"])
         self.tok = Tokenizer.from_file(str(d / "tokenizer.json"))
         self.max_len = int(self.meta["max_length"])
         self.tok.enable_truncation(self.max_len)
@@ -113,7 +131,7 @@ class OnnxScorer(_Base):
 
 def load_scorer(model_dir: str | Path) -> _Base:
     d = Path(model_dir)
-    return OnnxScorer(d) if (d / ONNX_FILE).exists() else TorchScorer(d)
+    return OnnxScorer(d) if find_onnx_file(d) is not None else TorchScorer(d)
 
 
 __all__ = ["Score", "TorchScorer", "OnnxScorer", "load_scorer", "normalize_title", "normalize_body"]

@@ -324,6 +324,31 @@ def cmd_push_model(a):
     print(f"pushed to https://huggingface.co/{a.repo_id} ({'public' if a.public else 'private'})")
 
 
+def cmd_rename_weights(a):
+    """Rename onnx/model.int8.onnx to onnx/model.onnx in a model repo, in one commit, without downloading it.
+
+    The copy is server-side (same LFS blob, no extra storage). The config gets "onnx_file": "model.onnx", which
+    the Action (v0.1.2+) and Space read. The old file is kept unless --delete-old, because Action v0.1.1 and
+    earlier always download model.int8.onnx.
+    """
+    from huggingface_hub import CommitOperationAdd, CommitOperationCopy, CommitOperationDelete, HfApi, hf_hub_download
+
+    from .inference import LEGACY_ONNX_FILE, META_FILE, ONNX_FILE
+
+    meta = json.loads(Path(hf_hub_download(a.repo_id, f"onnx/{META_FILE}", revision=a.revision)).read_text())
+    if meta.get("onnx_file") == ONNX_FILE:
+        print(f"{a.repo_id} already uses onnx/{ONNX_FILE}; nothing to do")
+        return
+    meta["onnx_file"] = ONNX_FILE
+    ops = [CommitOperationCopy(f"onnx/{LEGACY_ONNX_FILE}", f"onnx/{ONNX_FILE}"),
+           CommitOperationAdd(f"onnx/{META_FILE}", json.dumps(meta, indent=2).encode())]
+    if a.delete_old:
+        ops.append(CommitOperationDelete(f"onnx/{LEGACY_ONNX_FILE}"))
+    info = HfApi().create_commit(a.repo_id, ops, revision=a.revision,
+                                 commit_message=f"Rename onnx/{LEGACY_ONNX_FILE} to onnx/{ONNX_FILE} (fp32 weights)")
+    print(f"done: {info.commit_url}")
+
+
 def cmd_score(a):
     from .inference import load_scorer
 
@@ -376,6 +401,9 @@ def main(argv=None):
     s.add_argument("--table", default=str(TABLE)); s.add_argument("--precision", choices=["auto", "int8", "fp32"], default="auto")
     s.add_argument("--max-machine", type=int, default=500); s.set_defaults(f=cmd_export)
     s = sub.add_parser("push-model"); s.add_argument("repo_id"); s.add_argument("--onnx-dir", default="runs/onnx"); s.add_argument("--torch-dir"); s.add_argument("--card", default="MODEL_CARD.md"); s.add_argument("--public", action="store_true"); s.set_defaults(f=cmd_push_model)
+    s = sub.add_parser("rename-weights", help="rename onnx/model.int8.onnx to model.onnx on the Hub (server-side copy)")
+    s.add_argument("repo_id"); s.add_argument("--revision", default="main"); s.add_argument("--delete-old", action="store_true")
+    s.set_defaults(f=cmd_rename_weights)
     s = sub.add_parser("score"); s.add_argument("--model", required=True); s.add_argument("--title", default=""); s.add_argument("--body-file"); s.set_defaults(f=cmd_score)
 
     a = p.parse_args(argv)

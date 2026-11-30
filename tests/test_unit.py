@@ -225,3 +225,64 @@ def test_action_skip_rules():
     outsider = {"user": {"login": "x", "type": "User"}, "author_association": "NONE"}
     assert should_skip(outsider, dict(DEFAULTS), "word " * 40) == "under 50 words"
     assert should_skip(outsider, dict(DEFAULTS), long) is None
+
+
+class _Resp:
+    def __init__(self, body: bytes):
+        self.body, self.status_code = body, 200
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def raise_for_status(self):
+        pass
+
+    def iter_content(self, n):
+        yield self.body
+
+
+@pytest.mark.parametrize("cfg,weights", [({"threshold": 0.003}, "model.int8.onnx"),
+                                         ({"threshold": 0.003, "onnx_file": "model.onnx"}, "model.onnx")])
+def test_action_reads_weights_name_from_config(tmp_path, monkeypatch, cfg, weights):
+    import action.entrypoint as ep
+
+    got = []
+
+    def fake_get(url, **kw):
+        got.append(url.rsplit("/", 1)[1])
+        return _Resp(json.dumps(cfg).encode() if url.endswith("telltale_config.json") else b"x")
+
+    monkeypatch.setattr(ep.requests, "get", fake_get)
+    d = ep.fetch_model("o/m", "main", tmp_path, None)
+    assert got == ["telltale_config.json", "tokenizer.json", weights]
+    assert (d / weights).exists()
+    got.clear()
+    ep.fetch_model("o/m", "main", tmp_path, None)  # cached: no downloads
+    assert got == []
+
+
+def test_rename_weights_copies_server_side_and_keeps_old(tmp_path, monkeypatch):
+    import argparse
+
+    import huggingface_hub as hh
+
+    from telltale import cli
+
+    cfg = tmp_path / "telltale_config.json"
+    cfg.write_text(json.dumps({"threshold": 0.003}))
+    commits = []
+
+    class FakeApi:
+        def create_commit(self, repo_id, ops, **kw):
+            commits.append(ops)
+            return argparse.Namespace(commit_url="u")
+
+    monkeypatch.setattr(hh, "hf_hub_download", lambda *a, **k: str(cfg))
+    monkeypatch.setattr(hh, "HfApi", FakeApi)
+    cli.cmd_rename_weights(argparse.Namespace(repo_id="o/m", revision="main", delete_old=False))
+    ops = commits[0]
+    assert [type(o).__name__ for o in ops] == ["CommitOperationCopy", "CommitOperationAdd"]
+    assert ops[0].src_path_in_repo == "onnx/model.int8.onnx" and ops[0].path_in_repo == "onnx/model.onnx"
