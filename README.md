@@ -39,7 +39,9 @@ owners/members/collaborators and texts under 50 words. Optional settings (thresh
 exempt_users) go in `.github/telltale.yml`; see [action/telltale.example.yml](action/telltale.example.yml).
 The model is fp32 ONNX (~600 MB, cached between runs); scoring a 400-word description takes about 0.7 s on CPU.
 
-<!-- TODO: add a screenshot or GIF of the label + collapsed comment on a PR in telltale-sandbox. -->
+![Telltale label and comment on a test issue](docs/demo.png)
+
+*What a maintainer sees: a `telltale: possibly machine-written` label and a collapsed comment with the score. Telltale never closes or blocks anything; this test issue was closed by hand.*
 
 ## Good at, bad at
 
