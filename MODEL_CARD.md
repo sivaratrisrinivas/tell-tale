@@ -66,6 +66,7 @@ used for training or threshold fitting.
 | T5 AI-polished human text | flagged | ≤5% | **2.60%** (n=500) ✅ |
 | T6 real-world, 2025+ GitHub, labels by provenance | precision / recall / human FPR | report honestly | **92% / 77% / 13%** (n=45: 30 machine, 15 human); ≥50 words: 94% / 85% / 8% (n=33). Small n, see below |
 | T7 fingerprint, seen families | top-1 accuracy | report | 62.64% (n=977) |
+| T8 time confound: 2025-26 text by long-time maintainers, same repos | false positive rate | ≤3% (n ≥ 300), fixed before scoring | **8.62%** (n=580; 95% CI 6.6-11.2%) ❌. 2025: 2.1%, 2026: 15.0%. See below |
 
 Latency on CPU (Kaggle, fp32 ONNX): load 1.5 s, 0.7 s to score a 400-word description. ONNX matches the
 PyTorch model to within 1e-6 in probability on 200 validation texts.
@@ -120,6 +121,31 @@ proof, and an agent footer does not prove the agent wrote the description. The h
 mostly maintainers, whose writing is terse and technical; it says little about newcomers or non-native writers.
 The filters above were chosen after seeing scores, which is why they are secondary.
 
+### T8: recent human text from the training repos (fails)
+
+Every human training item is from before 2022 and every machine item is from 2026. `telltale t8`
+([T8_GUIDE.md](T8_GUIDE.md)) tests whether the model learned the date instead of the author: it scored 580 issues
+and PRs created 2025-01-01 to 2026-11-30 in golang/go, cpython, rust, swift and mdn/content, by owners, members and
+collaborators whose GitHub accounts predate 2022, with bots, agent footers and AI co-author lines removed and at
+least 50 words. The pass bar (≤3% flagged, n ≥ 300) was written into docs/DECISIONS.md before the code existed.
+
+| Subset | n | flagged | FPR (95% CI) |
+|---|---|---|---|
+| **all** | 580 | 50 | **8.62%** (6.60-11.19%) |
+| 2025 | 287 | 6 | 2.09% (0.96-4.49%) |
+| 2026 | 293 | 44 | 15.02% (11.38-19.56%) |
+| swiftlang/swift | 120 | 20 | 16.67% |
+| python/cpython | 120 | 17 | 14.17% |
+| golang/go | 120 | 7 | 5.83% |
+| mdn/content | 100 | 4 | 4.00% |
+| rust-lang/rust | 120 | 2 | 1.67% |
+
+So on recent text by experienced maintainers of the very repos it trained on, the model's false-positive rate is
+about 14x its T1 rate (0.60%), and about 1 in 7 for 2026 posts. Two causes are possible and T8 can't separate them:
+the further text drifts from pre-2022 style and topics, the more it looks like the 2026 mirrors; and some 2026
+maintainer posts really were AI-assisted (one flagged CPython issue says it was drafted by Claude Code). Either way,
+the Action would flag that share of maintainer posts. Raw report and reading notes: [docs/t8/](docs/t8/).
+
 ### Breakdowns (T1 + T2 test sets)
 
 | Slice | Human n | Machine n | FPR | TPR |
@@ -152,6 +178,9 @@ descriptions. They rarely contain code blocks (21% vs 59%). Non-ASCII ratio was 
 
 - Trained on six large projects; other communities' writing styles may score differently.
 - Short texts (<50 words) are the hardest (4.8% human FPR); the Action skips texts under 50 words by default.
+- **Time confound (measured, T8 fails).** On 2025-26 text by long-time maintainers of the training repos, 8.6% is
+  flagged (15% for 2026 posts, 2% for 2025), against 0.6% on pre-2022 text. Retraining with recent human text is
+  the planned fix.
 - Human training text is from before 2022, so it never mentions 2025+ versions or APIs. Mirrors share topics
   with their sources to limit this era leakage. On real 2025+ text (T6) recall drops to 77%, mostly on non-English
   and near-empty items.

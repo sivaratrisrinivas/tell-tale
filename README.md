@@ -10,6 +10,8 @@ On 45 real PRs and issues from 2025–26, from repos never seen in training
 
 - Catches **23 of 30** agent-written items (77%). Long agent PRs (Copilot coding agent, Devin): **14 of 15**.
 - Wrongly flags **2 of 15** human items (13%; 95% CI 4–38%, a small sample).
+- On 2026 posts by long-time maintainers of the training repos, wrongly flags **15%**
+  ([T8](MODEL_CARD.md#t8-recent-human-text-from-the-training-repos-fails); 2.1% for 2025 posts).
 - Misses: short text, non-English text, terse Claude Code and Codex descriptions.
 
 On synthetic held-out tests it scores much higher (99.7% caught, 0.6% false flags). Those tests come from the
@@ -105,9 +107,12 @@ and calibrated for at most 0.75% false flags on validation, following the recipe
 
 ## Known limitations
 
-- **Time confound.** Every human training example is from before 2022 and every machine example is from 2026.
-  The model may partly have learned "old GitHub style vs new GitHub style" rather than "human vs machine". This
-  has not been tested yet; the planned test scores 2025–26 text by long-time maintainers of the training repos.
+- **Time confound (measured).** Every human training example is from before 2022 and every machine example is from
+  2026. On 580 posts from 2025–26 by long-time maintainers of the training repos, the model flags **8.6%** (95% CI
+  6.6–11.2%), against 0.6% on older text. Split by year: 2.1% of 2025 posts, **15% of 2026 posts**. Part of that may
+  be real AI help, but either way expect about 1 in 7 recent maintainer posts in these repos to be flagged. This
+  fails the 3% bar set before the test ([T8](MODEL_CARD.md#t8-recent-human-text-from-the-training-repos-fails));
+  a retrain with recent human text is planned.
 - **Small real-world test.** T6 has 15 human items from three projects (Servo, Gentoo, Asahi Linux). Labels come
   from provenance (no-AI policies, agent footers), not from reading the text.
 - **English only.** 3 of the 4 non-English items in T6 were missed.

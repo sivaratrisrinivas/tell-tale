@@ -169,3 +169,15 @@ pass or fail. If reading later shows some flagged items were plausibly AI-assist
 "after reading" table that cannot flip the verdict. Breakdowns by repo, kind, year and length are diagnostics.
 
 For reference: T1 (pre-2022 human, same repos) is 0.60%; T6 human-by-policy is 2 of 15 (13%).
+
+## 2026-11-30: T8 result: FAIL
+
+`telltale t8` ran on the owner's machine: **50 of 580 flagged, FPR 8.62% (95% CI 6.60-11.19%)**, against the bar of
+n >= 300 and FPR <= 3.0% written above. The bar is not moved. Raw report: docs/t8/.
+
+Read after scoring (not part of the verdict): 2025 items 2.09% (6 of 287), 2026 items 15.02% (44 of 293). At least
+one flagged item states it was drafted by Claude Code, so part of the 2026 rate may be real AI assistance; T8
+can't separate that from style drift, and the raw table stands.
+
+The fallback (recent human text from no-AI-policy projects, retrain, re-run T1-T8) is proposed in docs/t8/README.md
+and is **not started**; it waits for the owner's OK.
